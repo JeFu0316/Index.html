@@ -2,7 +2,6 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>P.I.E Privacy Policy</title>
 </head>
 <body>
   <h1>Privacy Policy for P.I.E (Privacy Insight Extension)</h1>
