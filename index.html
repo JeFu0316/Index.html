@@ -87,14 +87,30 @@
         server controlled by the developer, and nothing is sold.
       </p>
 
-      <h2>Optional off-device lookup</h2>
+      <h2>Optional off-device lookups</h2>
       <p>
-        If you turn on <strong>“Show site IP address”</strong> (off by default),
-        P.I.E asks Google Public DNS
-        (<code>https://dns.google/resolve</code>) to resolve the current site’s
-        hostname to an IP address. That request sends the <em>hostname only</em>
-        (not cookies or other page data). Leave the toggle off to keep all network
-        activity local aside from normal page loading.
+        Two optional features (both <strong>off by default</strong>) contact
+        third-party resolvers:
+      </p>
+      <ul>
+        <li>
+          <strong>Show site IP address</strong> — asks Google Public DNS
+          (<code>https://dns.google/resolve</code>) to resolve the current site’s
+          hostname. Sends the <em>hostname only</em>.
+        </li>
+        <li>
+          <strong>Show my public IP</strong> — asks Cloudflare
+          (<code>https://www.cloudflare.com/cdn-cgi/trace</code>) for your exit IP,
+          then may ask Google Public DNS for a reverse-DNS (PTR) record to give a
+          <em>best-effort</em> hint whether the exit looks like a VPN, proxy, or
+          datacenter versus a typical residential/mobile ISP. That hint is not a
+          guarantee and does not mean your browsing is “secure.” Your public IP is
+          visible to those services while the toggle is on.
+        </li>
+      </ul>
+      <p>
+        Leave both toggles off to avoid those lookups. Normal page loading by the
+        browser is separate from P.I.E.
       </p>
 
       <h2>Data storage</h2>
