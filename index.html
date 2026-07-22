@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — P.I.E (Privacy Insight Extension)</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --text: #1e2233;
+      --muted: #5b6170;
+      --line: #e6e5ef;
+      --bg: #faf9fc;
+      --card: #ffffff;
+      --brand: #6d5ef6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text: #ecebf5;
+        --muted: #a6a3b8;
+        --line: #2e2c3d;
+        --bg: #12111a;
+        --card: #1c1b27;
+        --brand: #8b7cf9;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg);
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 28px 32px;
+    }
+    h1 { font-size: 1.6rem; margin: 0 0 8px; }
+    h2 { font-size: 1.1rem; margin: 28px 0 10px; }
+    p, li { color: var(--text); }
+    .meta { color: var(--muted); font-size: 0.92rem; margin: 0 0 20px; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 6px 0; }
+    a { color: var(--brand); }
+    .note {
+      border-left: 3px solid var(--brand);
+      padding: 8px 0 8px 14px;
+      margin: 14px 0;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="card">
+      <h1>Privacy Policy for P.I.E</h1>
+      <p class="meta">Privacy Insight Extension · Last updated: 22 July 2026</p>
+
+      <p>
+        P.I.E’s single purpose is to give you insight into a site’s cookie usage,
+        third-party tracking, and connection security. This policy explains what
+        data the extension handles and how.
+      </p>
+
+      <h2>What we process</h2>
+      <ul>
+        <li><strong>Cookies</strong> for the site you are viewing — names, values, and attributes — to detect possible personal data (PII), classify known trackers using a bundled on-device database, and delete cookies when you ask.</li>
+        <li><strong>Active tab URL / hostname</strong> — to scope the scan and show HTTPS status.</li>
+        <li><strong>Request metadata</strong> (method, host, path without query string, type, status, timing, first/third-party) — observed locally for third-party cookie alerts and the Network tab. Request bodies and page contents are not recorded.</li>
+        <li><strong>Page DOM (limited)</strong> — a content script may detect a cookie-consent banner and, if you enable it, hide that banner with CSS. It does not submit forms, click “accept/reject,” or change the site’s consent state for you.</li>
+        <li><strong>Settings</strong> (theme, language, toggles, optional custom colours) — stored with Chrome Sync when you are signed in.</li>
+      </ul>
+
+      <h2>Where processing happens</h2>
+      <p>
+        Cookie analysis, tracker classification, network logging, banner detection,
+        notifications, and cookie cleaning all run <strong>on your device</strong>.
+        P.I.E does not send your cookies, browsing history, or request logs to a
+        server controlled by the developer, and nothing is sold.
+      </p>
+
+      <h2>Optional off-device lookup</h2>
+      <p>
+        If you turn on <strong>“Show site IP address”</strong> (off by default),
+        P.I.E asks Google Public DNS
+        (<code>https://dns.google/resolve</code>) to resolve the current site’s
+        hostname to an IP address. That request sends the <em>hostname only</em>
+        (not cookies or other page data). Leave the toggle off to keep all network
+        activity local aside from normal page loading.
+      </p>
+
+      <h2>Data storage</h2>
+      <ul>
+        <li>No personal browsing data is stored on developer servers.</li>
+        <li>Extension settings may sync across your Chrome browsers via <code>chrome.storage.sync</code> when you are signed in to Chrome.</li>
+        <li>Network activity and tracker counts are kept temporarily in the extension’s memory for the open session / tab and are not uploaded.</li>
+      </ul>
+
+      <h2>Data sharing</h2>
+      <p>
+        We do not sell or share your data with advertisers or data brokers.
+        The only third-party contact that can occur is the optional Google DNS
+        lookup described above, which you control.
+      </p>
+
+      <h2>Permissions</h2>
+      <p>Permissions are used only for the extension’s stated purpose:</p>
+      <ul>
+        <li><code>cookies</code> — read and delete cookies for analysis and user-requested cleanup.</li>
+        <li><code>tabs</code> — identify the active page to scope the scan.</li>
+        <li><code>webRequest</code> — observe request metadata (no blocking or modification).</li>
+        <li><code>&lt;all_urls&gt;</code> — work on whichever site you visit (sites cannot be known in advance).</li>
+        <li><code>storage</code> — save your settings.</li>
+        <li><code>notifications</code> — optional desktop alerts about third-party cookies.</li>
+      </ul>
+
+      <h2>Children’s privacy</h2>
+      <p>
+        P.I.E is a general-purpose browser tool and is not directed at children.
+        It does not knowingly collect personal information from children.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        We may update this policy when the extension’s behaviour changes.
+        The “Last updated” date at the top will change when we do.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about this policy or P.I.E:
+        <a href="mailto:jeffreyk348@gmail.com">jeffreyk348@gmail.com</a>
+      </p>
+
+      <p class="note">
+        Store listing URL for this policy:
+        <a href="https://jefu0316.github.io/Index.html/">https://jefu0316.github.io/Index.html/</a>
+      </p>
+    </article>
+  </main>
+</body>
+</html>
