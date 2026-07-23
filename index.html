@@ -160,14 +160,54 @@
         report described in the section above.
       </p>
 
+      <h2>Tracker blocking (opt-in)</h2>
+      <p>
+        When you enable <strong>Block known trackers</strong> in Settings, Toolingo
+        installs browser-level blocking rules (<code>declarativeNetRequest</code>)
+        from a bundled, static list of known tracker domains. Rules apply to
+        third-party requests only; your own site’s requests are never blocked.
+        No browsing data leaves your device to apply these rules — the list is
+        shipped with the extension. Disabling the toggle removes all rules immediately.
+      </p>
+
+      <h2>Fingerprint signal detection (opt-in)</h2>
+      <p>
+        When <strong>Detect fingerprinting signals</strong> is on (default), a
+        small script counts how many times the active page calls canvas and audio
+        fingerprinting APIs. Only aggregate counts (integers) are reported to the
+        extension popup — no pixel data, audio buffers, or page content is captured
+        or stored. An optional noise shield (off by default) adds tiny random
+        perturbations to canvas reads; it is best-effort and may not work on all sites.
+      </p>
+
+      <h2>On-device AI privacy explain (opt-in)</h2>
+      <p>
+        When you enable <strong>AI privacy explain</strong> in Settings, Toolingo
+        uses Chrome’s built-in on-device LanguageModel API (Gemini Nano or similar)
+        to generate a plain-language explanation of the current site’s privacy posture.
+        <strong>No data is sent to any cloud service or third-party AI provider.</strong>
+        Only structured, non-identifying findings (cookie counts, tracker category labels,
+        block statistics) are passed to the on-device model — cookie values, URLs, or
+        browsing history are never included.
+      </p>
+
+      <h2>Clean URLs (manual action)</h2>
+      <p>
+        The <strong>Clean URL</strong> button removes common tracking query parameters
+        (such as <code>utm_source</code>, <code>fbclid</code>, <code>gclid</code>)
+        from the current page’s URL on your device, then reloads the cleaned URL in
+        the same tab. The cleaned URL is never sent to Toolingo’s servers.
+      </p>
+
       <h2>Permissions</h2>
       <p>Permissions are used only for the extension’s stated purpose:</p>
       <ul>
         <li><code>cookies</code> — read and delete cookies for analysis and user-requested cleanup.</li>
-        <li><code>tabs</code> — identify the active page to scope the scan.</li>
+        <li><code>tabs</code> — identify the active page to scope the scan and apply Clean URL.</li>
         <li><code>webRequest</code> — observe request metadata (no blocking or modification).</li>
+        <li><code>declarativeNetRequest</code> — optional opt-in tracker blocking via browser rules; no data leaves the device.</li>
         <li><code>&lt;all_urls&gt;</code> — work on whichever site you visit (sites cannot be known in advance).</li>
-        <li><code>storage</code> — save your settings (sync) and optional weekly digest aggregates (local).</li>
+        <li><code>storage</code> — save your settings (sync) and weekly digest aggregates and block stats (local).</li>
         <li><code>notifications</code> — optional desktop alerts about third-party cookies.</li>
       </ul>
 
