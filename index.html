@@ -91,7 +91,9 @@
         Cookie analysis, tracker classification, network logging, banner detection,
         notifications, and cookie cleaning all run <strong>on your device</strong>.
         Toolingo does not send your cookies, browsing history, or request logs to a
-        server controlled by the developer, and nothing is sold.
+        server controlled by the developer, and nothing is sold. The one exception
+        is the optional user-initiated feedback form (see "Optional feedback reports"
+        below), which sends only the form fields you type.
       </p>
 
       <h2>Optional off-device lookups</h2>
@@ -128,12 +130,34 @@
         <li>If the weekly digest is enabled, week-bucketed aggregate counters (and top known-tracker domain names) stay in <code>chrome.storage.local</code> on your device until the week rolls over; they are not synced and not uploaded.</li>
       </ul>
 
+      <h2>Optional feedback reports</h2>
+      <p>
+        The extension includes an optional <strong>Report a problem</strong> form.
+        When you fill in and submit the form, Toolingo sends the following fields
+        to <strong>Formspree</strong> (<code>https://formspree.io</code>), a
+        third-party form-handling service:
+      </p>
+      <ul>
+        <li>Problem category (topic)</li>
+        <li>Website URL you entered in the form</li>
+        <li>Details you typed (optional free-text)</li>
+        <li>Extension version number</li>
+        <li>Your active display language (locale code, e.g. <code>en</code>)</li>
+      </ul>
+      <p>
+        <strong>No cookies, cookie values, browsing history, or request logs are
+        included.</strong> Submission is always user-initiated — nothing is sent
+        automatically. A copy of every report is also kept on your device in
+        extension storage. Formspree's own privacy policy governs how they handle
+        submitted data: <a href="https://formspree.io/legal/privacy-policy">formspree.io/legal/privacy-policy</a>.
+      </p>
+
       <h2>Data sharing</h2>
       <p>
         We do not sell or share your data with advertisers or data brokers.
         The only third-party contacts that can occur are the optional Google DNS
-        and Cloudflare lookups described above, which you control with the
-        settings toggles.
+        and Cloudflare lookups described above, and the user-initiated feedback
+        report described in the section above.
       </p>
 
       <h2>Permissions</h2>
