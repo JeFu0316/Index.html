@@ -62,7 +62,7 @@
   <main>
     <article class="card">
       <h1>Privacy Policy for Toolingo</h1>
-      <p class="meta">Privacy Insight · Last updated: 22 July 2026</p>
+      <p class="meta">Privacy Insight · Last updated: 23 July 2026</p>
 
       <p class="note">
         Toolingo is the public brand for the product formerly listed as
@@ -83,6 +83,7 @@
         <li><strong>Request metadata</strong> (method, host, path without query string, type, status, timing, first/third-party) — observed locally for third-party cookie alerts and the Network tab. Request bodies and page contents are not recorded.</li>
         <li><strong>Page DOM (limited)</strong> — a content script may detect a cookie-consent banner and, if you enable it, hide that banner with CSS. It does not submit forms, click “accept/reject,” or change the site’s consent state for you.</li>
         <li><strong>Settings</strong> (theme, language, toggles, optional custom colours) — stored with Chrome Sync when you are signed in.</li>
+        <li><strong>Weekly privacy digest (optional, on by default)</strong> — on-device aggregates only: counts of known-tracker contacts, top known-tracker domain names from the bundled list, and how many tracker cookies were cleaned. Stored in local extension storage for the current week. <em>Sites you visit (first-party browsing history) are not stored in the digest.</em></li>
       </ul>
 
       <h2>Where processing happens</h2>
@@ -123,7 +124,8 @@
       <ul>
         <li>No personal browsing data is stored on developer servers.</li>
         <li>Extension settings may sync across your Chrome browsers via <code>chrome.storage.sync</code> when you are signed in to Chrome.</li>
-        <li>Network activity and tracker counts are kept temporarily in the extension’s memory for the open session / tab and are not uploaded.</li>
+        <li>Network activity and tracker counts for the open tab are kept temporarily in the extension’s memory for the session and are not uploaded.</li>
+        <li>If the weekly digest is enabled, week-bucketed aggregate counters (and top known-tracker domain names) stay in <code>chrome.storage.local</code> on your device until the week rolls over; they are not synced and not uploaded.</li>
       </ul>
 
       <h2>Data sharing</h2>
@@ -141,7 +143,7 @@
         <li><code>tabs</code> — identify the active page to scope the scan.</li>
         <li><code>webRequest</code> — observe request metadata (no blocking or modification).</li>
         <li><code>&lt;all_urls&gt;</code> — work on whichever site you visit (sites cannot be known in advance).</li>
-        <li><code>storage</code> — save your settings.</li>
+        <li><code>storage</code> — save your settings (sync) and optional weekly digest aggregates (local).</li>
         <li><code>notifications</code> — optional desktop alerts about third-party cookies.</li>
       </ul>
 
