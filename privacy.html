@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — Toolingo (Privacy Insight)</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --text: #1e2233;
+      --muted: #5b6170;
+      --line: #e6e5ef;
+      --bg: #faf9fc;
+      --card: #ffffff;
+      --brand: #6d5ef6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text: #ecebf5;
+        --muted: #a6a3b8;
+        --line: #2e2c3d;
+        --bg: #12111a;
+        --card: #1c1b27;
+        --brand: #8b7cf9;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg);
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 28px 32px;
+    }
+    h1 { font-size: 1.6rem; margin: 0 0 8px; }
+    h2 { font-size: 1.1rem; margin: 28px 0 10px; }
+    p, li { color: var(--text); }
+    .meta { color: var(--muted); font-size: 0.92rem; margin: 0 0 20px; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 6px 0; }
+    a { color: var(--brand); }
+    .note {
+      border-left: 3px solid var(--brand);
+      padding: 8px 0 8px 14px;
+      margin: 14px 0;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="card">
+      <h1>Privacy Policy for Toolingo</h1>
+      <p class="meta">Privacy Insight · Last updated: 23 July 2026</p>
+
+      <p class="note">
+        Toolingo is the public brand for the product formerly listed as
+        <strong>P.I.E (Privacy Insight Extension)</strong>. The single purpose and
+        on-device behaviour are unchanged; only the name has been updated.
+      </p>
+
+      <p>
+        Toolingo’s single purpose is to give you insight into a site’s cookie usage,
+        third-party tracking, and connection security. This policy explains what
+        data the extension handles and how.
+      </p>
+
+      <h2>What we process</h2>
+      <ul>
+        <li><strong>Cookies</strong> for the site you are viewing — names, values, and attributes — to detect possible personal data (PII), classify known trackers using a bundled on-device database, and delete cookies when you ask.</li>
+        <li><strong>Active tab URL / hostname</strong> — to scope the scan and show HTTPS status.</li>
+        <li><strong>Request metadata</strong> (method, host, path without query string, type, status, timing, first/third-party) — observed locally for third-party cookie alerts and the Network tab. Request bodies and page contents are not recorded.</li>
+        <li><strong>Page DOM (limited)</strong> — a content script may detect a cookie-consent banner and, if you enable it, hide that banner with CSS. It does not submit forms, click “accept/reject,” or change the site’s consent state for you.</li>
+        <li><strong>Settings</strong> (theme, language, toggles, optional custom colours) — stored with Chrome Sync when you are signed in.</li>
+        <li><strong>Weekly privacy digest (optional, on by default)</strong> — on-device aggregates only: counts of known-tracker contacts, top known-tracker domain names from the bundled list, and how many tracker cookies were cleaned. Stored in local extension storage for the current week. <em>Sites you visit (first-party browsing history) are not stored in the digest.</em></li>
+      </ul>
+
+      <h2>Where processing happens</h2>
+      <p>
+        Cookie analysis, tracker classification, network logging, banner detection,
+        notifications, and cookie cleaning all run <strong>on your device</strong>.
+        Toolingo does not send your cookies, browsing history, or request logs to a
+        server controlled by the developer, and nothing is sold. The one exception
+        is the optional user-initiated feedback form (see "Optional feedback reports"
+        below), which sends only the form fields you type.
+      </p>
+
+      <h2>Optional off-device lookups</h2>
+      <p>
+        Two optional features (both <strong>off by default</strong>) contact
+        third-party resolvers:
+      </p>
+      <ul>
+        <li>
+          <strong>Show site IP address</strong> — asks Google Public DNS
+          (<code>https://dns.google/resolve</code>) to resolve the current site’s
+          hostname. Sends the <em>hostname only</em>.
+        </li>
+        <li>
+          <strong>Show my public IP</strong> — asks Cloudflare
+          (<code>https://www.cloudflare.com/cdn-cgi/trace</code>) for your exit IP,
+          then may ask Google Public DNS for a reverse-DNS (PTR) record to give a
+          <em>best-effort</em> hint whether the exit looks like a VPN, proxy, or
+          datacenter versus a typical residential/mobile ISP. That hint is not a
+          guarantee and does not mean your browsing is “secure.” Your public IP is
+          visible to those services while the toggle is on.
+        </li>
+      </ul>
+      <p>
+        Leave both toggles off to avoid those lookups. Normal page loading by the
+        browser is separate from Toolingo.
+      </p>
+
+      <h2>Data storage</h2>
+      <ul>
+        <li>No personal browsing data is stored on developer servers.</li>
+        <li>Extension settings may sync across your Chrome browsers via <code>chrome.storage.sync</code> when you are signed in to Chrome.</li>
+        <li>Network activity and tracker counts for the open tab are kept temporarily in the extension’s memory for the session and are not uploaded.</li>
+        <li>If the weekly digest is enabled, week-bucketed aggregate counters (and top known-tracker domain names) stay in <code>chrome.storage.local</code> on your device until the week rolls over; they are not synced and not uploaded.</li>
+      </ul>
+
+      <h2>Optional feedback reports</h2>
+      <p>
+        The extension includes an optional <strong>Report a problem</strong> form.
+        When you fill in and submit the form, Toolingo sends the following fields
+        to <strong>Formspree</strong> (<code>https://formspree.io</code>), a
+        third-party form-handling service:
+      </p>
+      <ul>
+        <li>Problem category (topic)</li>
+        <li>Website URL you entered in the form</li>
+        <li>Details you typed (optional free-text)</li>
+        <li>Extension version number</li>
+        <li>Your active display language (locale code, e.g. <code>en</code>)</li>
+      </ul>
+      <p>
+        <strong>No cookies, cookie values, browsing history, or request logs are
+        included.</strong> Submission is always user-initiated — nothing is sent
+        automatically. A copy of every report is also kept on your device in
+        extension storage. Formspree's own privacy policy governs how they handle
+        submitted data: <a href="https://formspree.io/legal/privacy-policy">formspree.io/legal/privacy-policy</a>.
+      </p>
+
+      <h2>Data sharing</h2>
+      <p>
+        We do not sell or share your data with advertisers or data brokers.
+        The only third-party contacts that can occur are the optional Google DNS
+        and Cloudflare lookups described above, and the user-initiated feedback
+        report described in the section above.
+      </p>
+
+      <h2>Tracker blocking (opt-in)</h2>
+      <p>
+        When you enable <strong>Block known trackers</strong> in Settings, Toolingo
+        installs browser-level blocking rules (<code>declarativeNetRequest</code>)
+        from a bundled, static list of known tracker domains. Rules apply to
+        third-party requests only; your own site’s requests are never blocked.
+        No browsing data leaves your device to apply these rules — the list is
+        shipped with the extension. Disabling the toggle removes all rules immediately.
+      </p>
+
+      <h2>Fingerprint signal detection (opt-in)</h2>
+      <p>
+        When <strong>Detect fingerprinting signals</strong> is on (default), a
+        small script counts how many times the active page calls canvas and audio
+        fingerprinting APIs. Only aggregate counts (integers) are reported to the
+        extension popup — no pixel data, audio buffers, or page content is captured
+        or stored. An optional noise shield (off by default) adds tiny random
+        perturbations to canvas reads; it is best-effort and may not work on all sites.
+      </p>
+
+      <h2>On-device AI privacy explain (opt-in)</h2>
+      <p>
+        When you enable <strong>AI privacy explain</strong> in Settings, Toolingo
+        uses Chrome’s built-in on-device LanguageModel API (Gemini Nano or similar)
+        to generate a plain-language explanation of the current site’s privacy posture.
+        <strong>No data is sent to any cloud service or third-party AI provider.</strong>
+        Only structured, non-identifying findings (cookie counts, tracker category labels,
+        block statistics) are passed to the on-device model — cookie values, URLs, or
+        browsing history are never included.
+      </p>
+
+      <h2>Clean URLs (manual action)</h2>
+      <p>
+        The <strong>Clean URL</strong> button removes common tracking query parameters
+        (such as <code>utm_source</code>, <code>fbclid</code>, <code>gclid</code>)
+        from the current page’s URL on your device, then reloads the cleaned URL in
+        the same tab. The cleaned URL is never sent to Toolingo’s servers.
+      </p>
+
+      <h2>Permissions</h2>
+      <p>Permissions are used only for the extension’s stated purpose:</p>
+      <ul>
+        <li><code>cookies</code> — read and delete cookies for analysis and user-requested cleanup.</li>
+        <li><code>tabs</code> — identify the active page to scope the scan and apply Clean URL.</li>
+        <li><code>webRequest</code> — observe request metadata (no blocking or modification).</li>
+        <li><code>declarativeNetRequest</code> — optional opt-in tracker blocking via browser rules; no data leaves the device.</li>
+        <li><code>&lt;all_urls&gt;</code> — work on whichever site you visit (sites cannot be known in advance).</li>
+        <li><code>storage</code> — save your settings (sync) and weekly digest aggregates and block stats (local).</li>
+        <li><code>notifications</code> — optional desktop alerts about third-party cookies.</li>
+      </ul>
+
+      <h2>Children’s privacy</h2>
+      <p>
+        Toolingo is a general-purpose browser tool and is not directed at children.
+        It does not knowingly collect personal information from children.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        We may update this policy when the extension’s behaviour changes.
+        The “Last updated” date at the top will change when we do.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about this policy or Toolingo:
+        <a href="mailto:jeffreyk348@gmail.com">jeffreyk348@gmail.com</a>
+      </p>
+
+      <p class="note">
+        Store listing URL for this policy:
+        <a href="https://jefu0316.github.io/Index.html/privacy.html">https://jefu0316.github.io/Index.html/privacy.html</a>
+      </p>
+    </article>
+  </main>
+</body>
+</html>

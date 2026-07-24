@@ -1,239 +1,918 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Privacy Policy — Toolingo (Privacy Insight)</title>
-  <style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Toolingo — See what websites know about you</title>
+<meta name="description" content="Toolingo is a free Chrome privacy-insight extension: on-device cookie analysis, two-axis Sensitivity/Tracking scoring, tracker blocking, fingerprint detection, and more. Nothing you browse leaves your device." />
+<meta name="theme-color" content="#12111a" />
+<link rel="icon" href="assets/toolingo128.png" />
+<style>
+  :root {
+    color-scheme: light dark;
+    --text: #1e2233;
+    --muted: #5b6170;
+    --line: #e6e5ef;
+    --bg: #faf9fc;
+    --card: #ffffff;
+    --brand: #6d5ef6;
+    --brand-2: #8b7cf9;
+    --accent: #3b82f6;
+  }
+  @media (prefers-color-scheme: dark) {
     :root {
-      color-scheme: light dark;
-      --text: #1e2233;
-      --muted: #5b6170;
-      --line: #e6e5ef;
-      --bg: #faf9fc;
-      --card: #ffffff;
-      --brand: #6d5ef6;
+      --text: #ecebf5;
+      --muted: #a6a3b8;
+      --line: #2e2c3d;
+      --bg: #12111a;
+      --card: #1c1b27;
+      --brand: #8b7cf9;
+      --brand-2: #6d5ef6;
+      --accent: #7fadf5;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --text: #ecebf5;
-        --muted: #a6a3b8;
-        --line: #2e2c3d;
-        --bg: #12111a;
-        --card: #1c1b27;
-        --brand: #8b7cf9;
-      }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body {
+    /* Defensive backstop only — the real fix is proper containment on the
+       hero's decorative layers below (.hero / .hero-fx use overflow: hidden
+       so the oversized aurora/particle field never leaks past the viewport). */
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    line-height: 1.55;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  h1, h2, h3 { line-height: 1.2; }
+  h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); margin: 0 0 14px; }
+  p { margin: 0 0 12px; }
+
+  /* -------- accessibility helpers -------- */
+  .skip-link {
+    position: absolute;
+    left: -999px;
+    top: -999px;
+    background: var(--card);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 8px;
+    z-index: 200;
+    border: 1px solid var(--line);
+  }
+  .skip-link:focus {
+    left: 16px;
+    top: 16px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* -------- header -------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .brand img { border-radius: 7px; }
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .site-nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  .site-nav a:hover { color: var(--text); background: color-mix(in srgb, var(--brand) 10%, transparent); }
+  .nav-cta {
+    margin-left: 4px;
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    padding: 9px 16px !important;
+  }
+  .nav-cta:hover { filter: brightness(1.08); }
+
+  @media (max-width: 720px) {
+    /* Collapse to logo + primary CTA only — all sections stay reachable by
+       scrolling, so no hamburger/menu is needed. Keeps the header a single
+       clean row at every width down to 360px. */
+    .site-nav a:not(.nav-cta) { display: none; }
+    .site-nav { gap: 0; }
+    .nav-cta { margin-left: 0; }
+  }
+
+  /* -------- buttons -------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 13px 22px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--brand) 60%, transparent);
+  }
+  .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-ghost {
+    color: var(--text);
+    background: color-mix(in srgb, var(--card) 60%, transparent);
+    border-color: var(--line);
+  }
+  .btn-ghost:hover { border-color: var(--brand); }
+
+  /* -------- hero -------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    min-height: min(88vh, 720px);
+    display: flex;
+    align-items: center;
+  }
+  .hero-fx {
+    /* Dedicated positioned wrapper for the decorative FX layers. Sized to
+       exactly match .hero and clipped here so the oversized .aurora and the
+       .particles field can never contribute to page-level horizontal scroll,
+       regardless of their own (intentionally larger) box size. */
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .aurora {
+    position: absolute;
+    inset: -20%;
+    /* No blur filter on purpose: blur(60px) over a viewport-sized animated
+       layer forces heavy GPU work every frame (the reported hero lag). The
+       soft-glow look comes from long transparent gradient falloffs instead,
+       so the drift animation stays compositor-only. */
+    background:
+      radial-gradient(ellipse 55% 45% at 22% 28%, color-mix(in srgb, var(--brand) 40%, transparent) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 45% at 78% 22%, color-mix(in srgb, var(--brand-2) 36%, transparent) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 50% 82%, color-mix(in srgb, var(--accent) 32%, transparent) 0%, transparent 72%);
+    opacity: .9;
+    animation: auroraDrift 28s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  @keyframes auroraDrift {
+    0%   { transform: translate3d(0,0,0) rotate(0deg) scale(1); }
+    50%  { transform: translate3d(2%, -3%, 0) rotate(8deg) scale(1.06); }
+    100% { transform: translate3d(-3%, 2%, 0) rotate(-6deg) scale(1); }
+  }
+  .particles { position: absolute; inset: 0; }
+  .particle {
+    position: absolute;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--brand);
+    animation: floatDot 20s ease-in-out infinite;
+  }
+  @keyframes floatDot {
+    0%, 100% { transform: translate(0,0); }
+    50% { transform: translate(14px, -46px); }
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 96px 20px 72px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .hero h1 {
+    font-size: clamp(2.1rem, 6vw, 3.5rem);
+    margin: 0 0 18px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .grad-text {
+    /* Static gradient: animating background-position repaints the headline
+       text every frame for a barely-visible effect. */
+    background: linear-gradient(90deg, var(--brand), var(--brand-2), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.15rem);
+    color: var(--muted);
+    max-width: 620px;
+    margin: 0 auto 28px;
+  }
+  .hero-ctas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .hero-note { font-size: 0.85rem; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora, .particle, html { animation: none !important; scroll-behavior: auto !important; }
+  }
+
+  /* -------- sections -------- */
+  .section { padding: 72px 0; }
+  .section-lead { color: var(--muted); max-width: 640px; margin: 0 0 32px; }
+  .section-alt { background: color-mix(in srgb, var(--card) 55%, transparent); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  /* how it works */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+  .steps li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+  .steps h3 { font-size: 1rem; margin: 0 0 6px; }
+  .steps p { color: var(--muted); font-size: 0.92rem; margin: 0; }
+
+  /* two-axis scoring demo */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (max-width: 760px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .score-demo {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .ring-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 22px;
+    text-align: center;
+    min-width: 140px;
+  }
+  .ring {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: conic-gradient(var(--ring-fg, var(--brand)) calc(var(--pct, 50) * 3.6deg), var(--line) 0deg);
+  }
+  .ring::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    background: var(--card);
+  }
+  .ring span {
+    position: relative;
+    z-index: 1;
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+  .ring-title { font-size: 0.85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+  /* feature grid */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+    gap: 18px;
+  }
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+  }
+  .feature-icon {
+    width: 40px; height: 40px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--brand) 15%, transparent);
+    color: var(--brand);
+    margin-bottom: 14px;
+  }
+  .feature-icon svg { width: 20px; height: 20px; }
+  .feature-card h3 { font-size: 1.02rem; margin: 0 0 6px; }
+  .feature-card p { font-size: 0.92rem; color: var(--muted); margin: 0; }
+  .badge-beta {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    color: var(--accent);
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .features-footnote {
+    margin-top: 22px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* theme gallery */
+  .theme-gallery {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+  .theme-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .chip {
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--brand); color: var(--text); }
+  .chip.active {
+    border-color: var(--brand);
+    color: var(--text);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 25%, transparent);
+  }
+  .mock-shell {
+    width: 100%;
+    max-width: 340px;
+  }
+  .popup-mock {
+    --pm-brand: #6D5EF6; --pm-brand-2: #8B7CF9;
+    --pm-card: #FFFFFF; --pm-card-2: #F5F5FA; --pm-line: #ECEBF3;
+    --pm-text: #1E2233; --pm-text-2: #6B7280; --pm-text-3: #9AA0AE;
+    --pm-none-bg: #E7F7EF; --pm-none-fg: #157A4E;
+    --pm-low-bg: #E8F0FE; --pm-low-fg: #1D4ED8;
+    --pm-med-bg: #FEF3E2; --pm-med-fg: #B45309;
+    --pm-high-bg: #FDECEC; --pm-high-fg: #B91C1C;
+    --pm-third-bg: #F1EDFB; --pm-third-fg: #6D5EF6;
+
+    background: var(--pm-card);
+    color: var(--pm-text);
+    border: 1px solid var(--pm-line);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 18px 50px -22px rgba(20, 15, 55, 0.35);
+    font-size: 13px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .popup-mock:not([data-theme]) {
+      --pm-card: #1C1B27; --pm-card-2: #232232; --pm-line: #2E2C3D;
+      --pm-text: #ECEBF5; --pm-text-2: #A6A3B8; --pm-text-3: #7C7990;
+      --pm-none-bg: #10352A; --pm-none-fg: #57D9A6;
+      --pm-low-bg: #16233F; --pm-low-fg: #7FAEF5;
+      --pm-med-bg: #3A2B12; --pm-med-fg: #F0B45C;
+      --pm-high-bg: #3A1B1E; --pm-high-fg: #F58A8A;
+      --pm-third-bg: #241F3D; --pm-third-fg: #B3A8F5;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      line-height: 1.55;
-      color: var(--text);
-      background: var(--bg);
-    }
-    main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 40px 20px 64px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 28px 28px 32px;
-    }
-    h1 { font-size: 1.6rem; margin: 0 0 8px; }
-    h2 { font-size: 1.1rem; margin: 28px 0 10px; }
-    p, li { color: var(--text); }
-    .meta { color: var(--muted); font-size: 0.92rem; margin: 0 0 20px; }
-    ul { padding-left: 1.2rem; }
-    li { margin: 6px 0; }
-    a { color: var(--brand); }
-    .note {
-      border-left: 3px solid var(--brand);
-      padding: 8px 0 8px 14px;
-      margin: 14px 0;
-      color: var(--muted);
-    }
-  </style>
+  }
+  .popup-mock[data-theme="dark"] {
+    --pm-card: #1C1B27; --pm-card-2: #232232; --pm-line: #2E2C3D;
+    --pm-text: #ECEBF5; --pm-text-2: #A6A3B8; --pm-text-3: #7C7990;
+    --pm-none-bg: #10352A; --pm-none-fg: #57D9A6;
+    --pm-low-bg: #16233F; --pm-low-fg: #7FAEF5;
+    --pm-med-bg: #3A2B12; --pm-med-fg: #F0B45C;
+    --pm-high-bg: #3A1B1E; --pm-high-fg: #F58A8A;
+    --pm-third-bg: #241F3D; --pm-third-fg: #B3A8F5;
+  }
+  .popup-mock[data-theme="catppuccin"] {
+    --pm-brand: #cba6f7; --pm-brand-2: #b4befe;
+    --pm-card: #1e1e2e; --pm-card-2: #313244; --pm-line: #45475a;
+    --pm-text: #cdd6f4; --pm-text-2: #a6adc8; --pm-text-3: #6c7086;
+    --pm-none-bg: #1e3229; --pm-none-fg: #a6e3a1;
+    --pm-low-bg: #1e2a3f; --pm-low-fg: #89b4fa;
+    --pm-med-bg: #33301c; --pm-med-fg: #f9e2af;
+    --pm-high-bg: #3a222b; --pm-high-fg: #f38ba8;
+    --pm-third-bg: #2a2440; --pm-third-fg: #cba6f7;
+  }
+  .popup-mock[data-theme="dracula"] {
+    --pm-brand: #bd93f9; --pm-brand-2: #ff79c6;
+    --pm-card: #282a36; --pm-card-2: #343746; --pm-line: #44475a;
+    --pm-text: #f8f8f2; --pm-text-2: #c7c9d1; --pm-text-3: #6272a4;
+    --pm-none-bg: #1c3327; --pm-none-fg: #50fa7b;
+    --pm-low-bg: #17323a; --pm-low-fg: #8be9fd;
+    --pm-med-bg: #3a2f1e; --pm-med-fg: #ffb86c;
+    --pm-high-bg: #3a1f22; --pm-high-fg: #ff5555;
+    --pm-third-bg: #2a2440; --pm-third-fg: #bd93f9;
+  }
+  .popup-mock[data-theme="nord"] {
+    --pm-brand: #88c0d0; --pm-brand-2: #81a1c1;
+    --pm-card: #2e3440; --pm-card-2: #3b4252; --pm-line: #434c5e;
+    --pm-text: #eceff4; --pm-text-2: #d8dee9; --pm-text-3: #7b88a1;
+    --pm-none-bg: #333d33; --pm-none-fg: #a3be8c;
+    --pm-low-bg: #2b3a40; --pm-low-fg: #88c0d0;
+    --pm-med-bg: #3b3627; --pm-med-fg: #ebcb8b;
+    --pm-high-bg: #3a2a2d; --pm-high-fg: #bf616a;
+    --pm-third-bg: #352d38; --pm-third-fg: #b48ead;
+  }
+  .pm-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .pm-site { font-weight: 800; font-size: 13.5px; }
+  .pm-https {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--pm-none-bg);
+    color: var(--pm-none-fg);
+  }
+  .pm-https svg { width: 11px; height: 11px; }
+  .pm-rings {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .pm-ring-card {
+    flex: 1;
+    background: var(--pm-card-2);
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .pm-ring {
+    width: 58px; height: 58px;
+    margin: 0 auto 6px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: conic-gradient(var(--ring-fg) calc(var(--pct) * 3.6deg), var(--pm-line) 0deg);
+  }
+  .pm-ring::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: var(--pm-card-2);
+  }
+  .pm-ring span { position: relative; z-index: 1; font-size: 10.5px; font-weight: 800; }
+  .pm-ring-title { font-size: 10px; font-weight: 700; color: var(--pm-text-2); }
+  .pm-cookies {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pm-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--pm-card-2);
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 11.5px;
+  }
+  .pm-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .pm-dot-none { background: var(--pm-none-fg); }
+  .pm-dot-third { background: var(--pm-third-fg); }
+  .pm-dot-high { background: var(--pm-high-fg); }
+  .pm-name { font-weight: 700; flex: 1; }
+  .pm-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .pm-row:nth-child(1) .pm-tag { background: var(--pm-third-bg); color: var(--pm-third-fg); }
+  .pm-row:nth-child(2) .pm-tag { background: var(--pm-none-bg); color: var(--pm-none-fg); }
+  .pm-row:nth-child(3) .pm-tag { background: var(--pm-high-bg); color: var(--pm-high-fg); }
+  .theme-note { font-size: 0.82rem; color: var(--muted); text-align: center; max-width: 420px; }
+
+  /* privacy pledge */
+  .pledge-list {
+    list-style: none;
+    margin: 0 0 22px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .pledge-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.92rem;
+  }
+  .pledge-list svg { flex: none; width: 20px; height: 20px; color: var(--brand); margin-top: 1px; }
+  .link-arrow { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--brand); text-decoration: none; }
+  .link-arrow:hover { text-decoration: underline; }
+
+  /* footer */
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding: 34px 0 44px;
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .footer-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+  .footer-brand img { border-radius: 6px; }
+  .footer-nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .footer-nav a { font-size: 0.9rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+  .footer-nav a:hover { color: var(--text); }
+  .fine-print { width: 100%; font-size: 0.78rem; color: var(--muted); margin: 18px 0 0; }
+</style>
 </head>
 <body>
-  <main>
-    <article class="card">
-      <h1>Privacy Policy for Toolingo</h1>
-      <p class="meta">Privacy Insight · Last updated: 23 July 2026</p>
+<a class="skip-link" href="#main">Skip to content</a>
 
-      <p class="note">
-        Toolingo is the public brand for the product formerly listed as
-        <strong>P.I.E (Privacy Insight Extension)</strong>. The single purpose and
-        on-device behaviour are unchanged; only the name has been updated.
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">
+      <img src="assets/toolingo128.png" width="28" height="28" alt="Toolingo logo" />
+      <span>Toolingo</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#themes">Themes</a>
+      <a href="privacy.html">Privacy</a>
+      <a class="nav-cta" href="#" data-cta>Add to Chrome</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-fx" aria-hidden="true">
+      <div class="aurora"></div>
+      <div class="particles" id="particles"></div>
+    </div>
+    <div class="wrap hero-inner">
+      <h1>See what websites <span class="grad-text">know about you.</span></h1>
+      <p class="hero-sub">
+        Toolingo scans cookies, third-party trackers, and connection security for the
+        site you're on — with the analysis running on your device. No accounts,
+        no cloud dashboard, no browsing data uploaded.
       </p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#" data-cta>Add to Chrome — Free</a>
+        <a class="btn btn-ghost" href="#how">How it works</a>
+      </div>
+      <p class="hero-note">Free · Manifest V3 · Two-axis Sensitivity / Tracking scoring</p>
+    </div>
+  </section>
 
-      <p>
-        Toolingo’s single purpose is to give you insight into a site’s cookie usage,
-        third-party tracking, and connection security. This policy explains what
-        data the extension handles and how.
-      </p>
-
-      <h2>What we process</h2>
-      <ul>
-        <li><strong>Cookies</strong> for the site you are viewing — names, values, and attributes — to detect possible personal data (PII), classify known trackers using a bundled on-device database, and delete cookies when you ask.</li>
-        <li><strong>Active tab URL / hostname</strong> — to scope the scan and show HTTPS status.</li>
-        <li><strong>Request metadata</strong> (method, host, path without query string, type, status, timing, first/third-party) — observed locally for third-party cookie alerts and the Network tab. Request bodies and page contents are not recorded.</li>
-        <li><strong>Page DOM (limited)</strong> — a content script may detect a cookie-consent banner and, if you enable it, hide that banner with CSS. It does not submit forms, click “accept/reject,” or change the site’s consent state for you.</li>
-        <li><strong>Settings</strong> (theme, language, toggles, optional custom colours) — stored with Chrome Sync when you are signed in.</li>
-        <li><strong>Weekly privacy digest (optional, on by default)</strong> — on-device aggregates only: counts of known-tracker contacts, top known-tracker domain names from the bundled list, and how many tracker cookies were cleaned. Stored in local extension storage for the current week. <em>Sites you visit (first-party browsing history) are not stored in the digest.</em></li>
-      </ul>
-
-      <h2>Where processing happens</h2>
-      <p>
-        Cookie analysis, tracker classification, network logging, banner detection,
-        notifications, and cookie cleaning all run <strong>on your device</strong>.
-        Toolingo does not send your cookies, browsing history, or request logs to a
-        server controlled by the developer, and nothing is sold. The one exception
-        is the optional user-initiated feedback form (see "Optional feedback reports"
-        below), which sends only the form fields you type.
-      </p>
-
-      <h2>Optional off-device lookups</h2>
-      <p>
-        Two optional features (both <strong>off by default</strong>) contact
-        third-party resolvers:
-      </p>
-      <ul>
+  <section class="section" id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="section-lead">Three steps, no setup.</p>
+      <ol class="steps">
         <li>
-          <strong>Show site IP address</strong> — asks Google Public DNS
-          (<code>https://dns.google/resolve</code>) to resolve the current site’s
-          hostname. Sends the <em>hostname only</em>.
+          <span class="step-num">1</span>
+          <h3>Open any site</h3>
+          <p>Click the Toolingo icon in your toolbar while browsing normally — nothing to configure first.</p>
         </li>
         <li>
-          <strong>Show my public IP</strong> — asks Cloudflare
-          (<code>https://www.cloudflare.com/cdn-cgi/trace</code>) for your exit IP,
-          then may ask Google Public DNS for a reverse-DNS (PTR) record to give a
-          <em>best-effort</em> hint whether the exit looks like a VPN, proxy, or
-          datacenter versus a typical residential/mobile ISP. That hint is not a
-          guarantee and does not mean your browsing is “secure.” Your public IP is
-          visible to those services while the toggle is on.
+          <span class="step-num">2</span>
+          <h3>See the insight</h3>
+          <p>Cookies, third-party trackers, HTTPS status, and two clear scores appear instantly, computed on your device.</p>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <h3>Protect, if you choose</h3>
+          <p>Turn on optional clean-up, tracker blocking, fingerprint shielding, or Clean URL — every protection is opt-in.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap two-col">
+      <div>
+        <h2>One score isn't enough.</h2>
+        <p class="section-lead" style="margin-bottom:6px;">
+          Most tools collapse privacy into a single number. Toolingo keeps two axes
+          separate, because a site can be low-risk on one and high on the other:
+        </p>
+        <p class="section-lead">
+          <strong>Sensitivity</strong> — how much personal data (PII) its cookies
+          appear to hold. <strong>Tracking</strong> — how many known trackers it
+          talks to, cross-checked against a bundled, on-device classification database.
+        </p>
+      </div>
+      <div class="score-demo" aria-hidden="true">
+        <div class="ring-card">
+          <div class="ring" style="--pct:28; --ring-fg: var(--none-demo, #22B07D);">
+            <span>Low</span>
+          </div>
+          <div class="ring-title">Sensitivity</div>
+        </div>
+        <div class="ring-card">
+          <div class="ring" style="--pct:74; --ring-fg: #E5484D;">
+            <span>High</span>
+          </div>
+          <div class="ring-title">Tracking</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <h2>Everything you need to understand a site</h2>
+      <p class="section-lead">Benefit-first, no overclaiming — every protection tells you exactly what it does.</p>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg>
+          </div>
+          <h3>Two-axis scoring</h3>
+          <p>Sensitivity vs. Tracking — not one blended number. See how much personal data a site handles, and how many trackers it contacts, at a glance.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="14" r="1"/><circle cx="15" cy="9" r="1"/></svg>
+          </div>
+          <h3>Cookie &amp; PII insight</h3>
+          <p>Every cookie on the current tab, decoded — including signals for emails, phone numbers, tokens, and card-like values — so you know what a site actually stores.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>
+          </div>
+          <h3>Tracker detection + optional blocking</h3>
+          <p>See which known trackers a page contacts, cross-checked against a bundled on-device list, with an optional one-click block for third-party requests — your own site is never blocked.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7a5 5 0 00-5 5m9-2a5 5 0 01-5 7"/></svg>
+          </div>
+          <h3>Fingerprint detection &amp; shield</h3>
+          <p>Get notified when a page calls canvas or audio fingerprinting APIs. An optional, best-effort noise shield can make canvas reads less reliable for trackers.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14l4-4M8 10l-2 2a4 4 0 105.5 5.5l2-2M16 14l2-2a4 4 0 10-5.5-5.5l-2 2"/></svg>
+          </div>
+          <h3>Clean URL</h3>
+          <p>Strip common tracking parameters — <code>utm_source</code>, <code>fbclid</code>, <code>gclid</code>, and more — from the address bar with one click, whenever you choose.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          </div>
+          <h3>Weekly privacy digest</h3>
+          <p>A simple on-device summary of tracker contacts and cookies cleaned this week. Aggregate counts only — the sites you visit are never recorded.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg>
+          </div>
+          <h3>AI Assistant <span class="badge-beta">Beta · 3.0.0</span></h3>
+          <p>Coming soon: an on-device assistant (Chrome's built-in Gemini Nano) that explains a site's privacy posture in plain language. Runs entirely on your device — nothing is sent to the cloud.</p>
+        </article>
+      </div>
+      <p class="features-footnote">
+        Toolingo can also detect — and, optionally, best-effort hide — cookie-consent banners.
+        It never clicks “Accept” or “Reject” for you, and does not change a site's consent state.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="themes">
+    <div class="wrap">
+      <h2>Looks as good as it works</h2>
+      <p class="section-lead">Pick a chip to preview a real Toolingo theme on a simplified popup mock. The full extension adds a custom colour editor too.</p>
+      <div class="theme-gallery">
+        <div class="theme-chips" role="group" aria-label="Preview theme">
+          <button type="button" class="chip active" data-theme-choice="system" aria-pressed="true">System</button>
+          <button type="button" class="chip" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="chip" data-theme-choice="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="chip" data-theme-choice="catppuccin" aria-pressed="false">Catppuccin</button>
+          <button type="button" class="chip" data-theme-choice="dracula" aria-pressed="false">Dracula</button>
+          <button type="button" class="chip" data-theme-choice="nord" aria-pressed="false">Nord</button>
+        </div>
+        <div class="mock-shell">
+          <div class="popup-mock" id="popup-mock" aria-hidden="true">
+            <div class="pm-header">
+              <span class="pm-site">example.com</span>
+              <span class="pm-https">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+                Secure
+              </span>
+            </div>
+            <div class="pm-rings">
+              <div class="pm-ring-card">
+                <div class="pm-ring" style="--pct:24; --ring-fg: var(--pm-none-fg);"><span>Low</span></div>
+                <div class="pm-ring-title">SENSITIVITY</div>
+              </div>
+              <div class="pm-ring-card">
+                <div class="pm-ring" style="--pct:62; --ring-fg: var(--pm-med-fg);"><span>Med</span></div>
+                <div class="pm-ring-title">TRACKING</div>
+              </div>
+            </div>
+            <div class="pm-cookies">
+              <div class="pm-row"><span class="pm-dot pm-dot-third"></span><span class="pm-name">_ga</span><span class="pm-tag">Third-party</span></div>
+              <div class="pm-row"><span class="pm-dot pm-dot-none"></span><span class="pm-name">session_id</span><span class="pm-tag">First-party</span></div>
+              <div class="pm-row"><span class="pm-dot pm-dot-high"></span><span class="pm-name">fr</span><span class="pm-tag">Tracker</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="theme-note">Preview only — the shipped popup also includes Colour-safe and fully Custom themes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="privacy">
+    <div class="wrap">
+      <h2>Privacy is the product</h2>
+      <p class="section-lead">Not a slogan — it's the design constraint behind every feature above.</p>
+      <ul class="pledge-list">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>All cookie, tracker, and score analysis runs on your device.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>No browsing data leaves your browser without an explicit, opt-in action.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>No accounts, no sign-up — nothing to hand over to use Toolingo.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>Fully documented in an open privacy policy — read exactly what's processed.</span>
         </li>
       </ul>
-      <p>
-        Leave both toggles off to avoid those lookups. Normal page loading by the
-        browser is separate from Toolingo.
-      </p>
+      <a class="link-arrow" href="privacy.html">Read the full privacy policy <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </section>
+</main>
 
-      <h2>Data storage</h2>
-      <ul>
-        <li>No personal browsing data is stored on developer servers.</li>
-        <li>Extension settings may sync across your Chrome browsers via <code>chrome.storage.sync</code> when you are signed in to Chrome.</li>
-        <li>Network activity and tracker counts for the open tab are kept temporarily in the extension’s memory for the session and are not uploaded.</li>
-        <li>If the weekly digest is enabled, week-bucketed aggregate counters (and top known-tracker domain names) stay in <code>chrome.storage.local</code> on your device until the week rolls over; they are not synced and not uploaded.</li>
-      </ul>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <img src="assets/toolingo128.png" width="24" height="24" alt="" />
+      <span>Toolingo</span>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="support.html">Support</a>
+      <a href="https://github.com/JeFu0316">GitHub</a>
+    </nav>
+    <p class="fine-print">
+      Google Chrome™ and the Chrome logo are trademarks of Google LLC. Toolingo is an
+      independent project and is not affiliated with or endorsed by Google.
+    </p>
+  </div>
+</footer>
 
-      <h2>Optional feedback reports</h2>
-      <p>
-        The extension includes an optional <strong>Report a problem</strong> form.
-        When you fill in and submit the form, Toolingo sends the following fields
-        to <strong>Formspree</strong> (<code>https://formspree.io</code>), a
-        third-party form-handling service:
-      </p>
-      <ul>
-        <li>Problem category (topic)</li>
-        <li>Website URL you entered in the form</li>
-        <li>Details you typed (optional free-text)</li>
-        <li>Extension version number</li>
-        <li>Your active display language (locale code, e.g. <code>en</code>)</li>
-      </ul>
-      <p>
-        <strong>No cookies, cookie values, browsing history, or request logs are
-        included.</strong> Submission is always user-initiated — nothing is sent
-        automatically. A copy of every report is also kept on your device in
-        extension storage. Formspree's own privacy policy governs how they handle
-        submitted data: <a href="https://formspree.io/legal/privacy-policy">formspree.io/legal/privacy-policy</a>.
-      </p>
+<script>
+  // TODO(human): replace with the real Chrome Web Store listing URL before this
+  // site goes live. All "Add to Chrome" buttons read from this single constant.
+  const STORE_URL = 'REPLACE_WITH_CWS_LISTING_URL';
 
-      <h2>Data sharing</h2>
-      <p>
-        We do not sell or share your data with advertisers or data brokers.
-        The only third-party contacts that can occur are the optional Google DNS
-        and Cloudflare lookups described above, and the user-initiated feedback
-        report described in the section above.
-      </p>
+  document.querySelectorAll('[data-cta]').forEach(function (el) {
+    el.href = STORE_URL;
+    el.target = '_blank';
+    el.rel = 'noopener noreferrer';
+  });
 
-      <h2>Tracker blocking (opt-in)</h2>
-      <p>
-        When you enable <strong>Block known trackers</strong> in Settings, Toolingo
-        installs browser-level blocking rules (<code>declarativeNetRequest</code>)
-        from a bundled, static list of known tracker domains. Rules apply to
-        third-party requests only; your own site’s requests are never blocked.
-        No browsing data leaves your device to apply these rules — the list is
-        shipped with the extension. Disabling the toggle removes all rules immediately.
-      </p>
+  // ---- floating hero particles (CSS-driven, tiny JS, capped at 20) ----
+  (function () {
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var field = document.getElementById('particles');
+    if (reduceMotion || !field) return;
+    var COUNT = 20;
+    for (var i = 0; i < COUNT; i++) {
+      var dot = document.createElement('span');
+      dot.className = 'particle';
+      dot.style.left = (Math.random() * 100).toFixed(2) + '%';
+      dot.style.top = (Math.random() * 100).toFixed(2) + '%';
+      dot.style.animationDelay = (Math.random() * 12).toFixed(2) + 's';
+      dot.style.animationDuration = (16 + Math.random() * 10).toFixed(2) + 's';
+      dot.style.opacity = (0.25 + Math.random() * 0.35).toFixed(2);
+      field.appendChild(dot);
+    }
+  })();
 
-      <h2>Fingerprint signal detection (opt-in)</h2>
-      <p>
-        When <strong>Detect fingerprinting signals</strong> is on (default), a
-        small script counts how many times the active page calls canvas and audio
-        fingerprinting APIs. Only aggregate counts (integers) are reported to the
-        extension popup — no pixel data, audio buffers, or page content is captured
-        or stored. An optional noise shield (off by default) adds tiny random
-        perturbations to canvas reads; it is best-effort and may not work on all sites.
-      </p>
-
-      <h2>On-device AI privacy explain (opt-in)</h2>
-      <p>
-        When you enable <strong>AI privacy explain</strong> in Settings, Toolingo
-        uses Chrome’s built-in on-device LanguageModel API (Gemini Nano or similar)
-        to generate a plain-language explanation of the current site’s privacy posture.
-        <strong>No data is sent to any cloud service or third-party AI provider.</strong>
-        Only structured, non-identifying findings (cookie counts, tracker category labels,
-        block statistics) are passed to the on-device model — cookie values, URLs, or
-        browsing history are never included.
-      </p>
-
-      <h2>Clean URLs (manual action)</h2>
-      <p>
-        The <strong>Clean URL</strong> button removes common tracking query parameters
-        (such as <code>utm_source</code>, <code>fbclid</code>, <code>gclid</code>)
-        from the current page’s URL on your device, then reloads the cleaned URL in
-        the same tab. The cleaned URL is never sent to Toolingo’s servers.
-      </p>
-
-      <h2>Permissions</h2>
-      <p>Permissions are used only for the extension’s stated purpose:</p>
-      <ul>
-        <li><code>cookies</code> — read and delete cookies for analysis and user-requested cleanup.</li>
-        <li><code>tabs</code> — identify the active page to scope the scan and apply Clean URL.</li>
-        <li><code>webRequest</code> — observe request metadata (no blocking or modification).</li>
-        <li><code>declarativeNetRequest</code> — optional opt-in tracker blocking via browser rules; no data leaves the device.</li>
-        <li><code>&lt;all_urls&gt;</code> — work on whichever site you visit (sites cannot be known in advance).</li>
-        <li><code>storage</code> — save your settings (sync) and weekly digest aggregates and block stats (local).</li>
-        <li><code>notifications</code> — optional desktop alerts about third-party cookies.</li>
-      </ul>
-
-      <h2>Children’s privacy</h2>
-      <p>
-        Toolingo is a general-purpose browser tool and is not directed at children.
-        It does not knowingly collect personal information from children.
-      </p>
-
-      <h2>Changes</h2>
-      <p>
-        We may update this policy when the extension’s behaviour changes.
-        The “Last updated” date at the top will change when we do.
-      </p>
-
-      <h2>Contact</h2>
-      <p>
-        Questions about this policy or Toolingo:
-        <a href="mailto:jeffreyk348@gmail.com">jeffreyk348@gmail.com</a>
-      </p>
-
-      <p class="note">
-        Store listing URL for this policy:
-        <a href="https://jefu0316.github.io/Index.html/">https://jefu0316.github.io/Index.html/</a>
-      </p>
-    </article>
-  </main>
+  // ---- theme gallery chip switcher ----
+  (function () {
+    var mock = document.getElementById('popup-mock');
+    var chips = document.querySelectorAll('.chip[data-theme-choice]');
+    if (!mock || !chips.length) return;
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var choice = chip.getAttribute('data-theme-choice');
+        chips.forEach(function (c) {
+          c.classList.remove('active');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        chip.classList.add('active');
+        chip.setAttribute('aria-pressed', 'true');
+        if (choice === 'system') {
+          mock.removeAttribute('data-theme');
+        } else {
+          mock.setAttribute('data-theme', choice);
+        }
+      });
+    });
+  })();
+</script>
 </body>
 </html>
