@@ -64,6 +64,18 @@
       gap: 10px;
       margin-top: 12px;
     }
+    .kofi-wrap {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--kofi) 45%, var(--line));
+      background: color-mix(in srgb, var(--card) 82%, var(--kofi) 18%);
+    }
+    .kofi-wrap .way-title {
+      display: block;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
     .way {
       display: block;
       padding: 14px 16px;
@@ -78,11 +90,6 @@
       border-color: var(--brand);
       transform: translateY(-1px);
     }
-    .way.kofi {
-      background: color-mix(in srgb, var(--card) 82%, var(--kofi) 18%);
-      border-color: color-mix(in srgb, var(--kofi) 45%, var(--line));
-    }
-    .way.kofi:hover { border-color: var(--kofi); }
     .way-title {
       display: block;
       font-weight: 700;
