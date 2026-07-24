@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Support Toolingo</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --text: #1e2233;
+      --muted: #5b6170;
+      --line: #e6e5ef;
+      --bg: #faf9fc;
+      --card: #ffffff;
+      --brand: #6d5ef6;
+      --brand-2: #8b7cf9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text: #ecebf5;
+        --muted: #a6a3b8;
+        --line: #2e2c3d;
+        --bg: #12111a;
+        --card: #1c1b27;
+        --brand: #8b7cf9;
+        --brand-2: #a898ff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg);
+    }
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 28px 32px;
+    }
+    h1 { font-size: 1.6rem; margin: 0 0 8px; }
+    h2 { font-size: 1.1rem; margin: 28px 0 10px; }
+    p, li { color: var(--text); }
+    .meta { color: var(--muted); font-size: 0.92rem; margin: 0 0 20px; }
+    .note {
+      border-left: 3px solid var(--brand);
+      padding: 8px 0 8px 14px;
+      margin: 14px 0;
+      color: var(--muted);
+    }
+    a { color: var(--brand); }
+    .cta {
+      display: inline-block;
+      margin: 8px 8px 0 0;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff !important;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .cta.secondary {
+      background: transparent;
+      color: var(--brand) !important;
+      border: 1px solid var(--brand);
+    }
+    .heart {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      vertical-align: -3px;
+      margin-right: 6px;
+    }
+    ul { padding-left: 1.2rem; }
+    li { margin: 6px 0; }
+    footer {
+      margin-top: 22px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="card">
+      <h1>
+        <svg class="heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        Support Toolingo
+      </h1>
+      <p class="meta">Voluntary · optional · keeps the extension free</p>
+
+      <p>
+        Toolingo is built as an on-device privacy insight tool — cookie analysis,
+        tracker insight, and connection security stay in your browser.
+        If it helps you, a small tip keeps development going.
+      </p>
+
+      <p class="note">
+        This page is hosted for free on <strong>GitHub Pages</strong>.
+        Opening it does not send your browsing history or cookie data.
+        Donations are optional and never required to use Toolingo.
+      </p>
+
+      <h2>Ways to support</h2>
+      <p>
+        <!-- Replace the hrefs below when your donate accounts are ready.
+             Free hosting ≠ free payment processing — Ko-fi / PayPal / GitHub Sponsors
+             handle the money side (often with a free tier + small fee). -->
+        <a class="cta" href="mailto:jeffreyk348@gmail.com?subject=Support%20Toolingo">Email the developer</a>
+        <!--
+        <a class="cta" href="https://ko-fi.com/YOUR_USERNAME">Buy me a coffee</a>
+        <a class="cta secondary" href="https://github.com/sponsors/YOUR_USERNAME">GitHub Sponsors</a>
+        -->
+      </p>
+
+      <h2>What your support helps</h2>
+      <ul>
+        <li>New privacy insight features and bug fixes</li>
+        <li>Store listing assets, icons, and localization</li>
+        <li>Keeping Toolingo free for everyone</li>
+      </ul>
+
+      <footer>
+        <a href="./">Privacy policy</a>
+        · Toolingo (Privacy Insight)
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
