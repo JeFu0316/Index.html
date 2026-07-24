@@ -14,6 +14,7 @@
       --card: #ffffff;
       --brand: #6d5ef6;
       --brand-2: #8b7cf9;
+      --kofi: #ff5e5b;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -24,6 +25,7 @@
         --card: #1c1b27;
         --brand: #8b7cf9;
         --brand-2: #a898ff;
+        --kofi: #ff6f6c;
       }
     }
     * { box-sizing: border-box; }
@@ -56,21 +58,41 @@
       color: var(--muted);
     }
     a { color: var(--brand); }
-    .cta {
-      display: inline-block;
-      margin: 8px 8px 0 0;
-      padding: 12px 18px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, var(--brand), var(--brand-2));
-      color: #fff !important;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.95rem;
+    .ways {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
     }
-    .cta.secondary {
-      background: transparent;
-      color: var(--brand) !important;
-      border: 1px solid var(--brand);
+    .way {
+      display: block;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--text) !important;
+      background: color-mix(in srgb, var(--card) 88%, var(--brand) 12%);
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    .way:hover {
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+    .way.kofi {
+      background: color-mix(in srgb, var(--card) 82%, var(--kofi) 18%);
+      border-color: color-mix(in srgb, var(--kofi) 45%, var(--line));
+    }
+    .way.kofi:hover { border-color: var(--kofi); }
+    .way-title {
+      display: block;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 2px;
+    }
+    .way-desc {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
     }
     .heart {
       display: inline-block;
@@ -110,16 +132,22 @@
       </p>
 
       <h2>Ways to support</h2>
-      <p>
-        <!-- Replace the hrefs below when your donate accounts are ready.
-             Free hosting ≠ free payment processing — Ko-fi / PayPal / GitHub Sponsors
-             handle the money side (often with a free tier + small fee). -->
-        <a class="cta" href="mailto:jeffreyk348@gmail.com?subject=Support%20Toolingo">Email the developer</a>
-        <!--
-        <a class="cta" href="https://ko-fi.com/YOUR_USERNAME">Buy me a coffee</a>
-        <a class="cta secondary" href="https://github.com/sponsors/YOUR_USERNAME">GitHub Sponsors</a>
+      <div class="ways">
+        <a class="way kofi" href="https://ko-fi.com/toolingo" target="_blank" rel="noopener noreferrer">
+          <span class="way-title">Buy me a coffee (Ko-fi)</span>
+          <span class="way-desc">One-time tip via ko-fi.com/toolingo</span>
+        </a>
+        <!-- Add when ready:
+        <a class="way" href="https://paypal.me/YOURNAME" target="_blank" rel="noopener noreferrer">
+          <span class="way-title">Donate with PayPal</span>
+          <span class="way-desc">paypal.me/YOURNAME</span>
+        </a>
         -->
-      </p>
+        <a class="way" href="mailto:jeffreyk348@gmail.com?subject=Support%20Toolingo">
+          <span class="way-title">Email the developer</span>
+          <span class="way-desc">Questions or other ways to help</span>
+        </a>
+      </div>
 
       <h2>What your support helps</h2>
       <ul>
