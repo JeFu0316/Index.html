@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Configure — Toolingo settings-profile builder</title>
+<meta name="description" content="Build a Toolingo settings profile visually — pick a theme, language, and privacy protections, then copy or download the JSON to import into the extension. Everything runs in your browser; nothing is uploaded." />
+<meta name="theme-color" content="#12111a" />
+<link rel="icon" href="assets/toolingo128.png" />
+<style>
+  :root {
+    color-scheme: light dark;
+    --text: #1e2233;
+    --muted: #5b6170;
+    --line: #e6e5ef;
+    --bg: #faf9fc;
+    --card: #ffffff;
+    --brand: #6d5ef6;
+    --brand-2: #8b7cf9;
+    --accent: #3b82f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #ecebf5;
+      --muted: #a6a3b8;
+      --line: #2e2c3d;
+      --bg: #12111a;
+      --card: #1c1b27;
+      --brand: #8b7cf9;
+      --brand-2: #6d5ef6;
+      --accent: #7fadf5;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    line-height: 1.55;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  h1, h2, h3 { line-height: 1.2; }
+  h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); margin: 0 0 10px; }
+  h3 { font-size: 1.02rem; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  code { font-size: 0.92em; }
+
+  /* -------- accessibility helpers -------- */
+  .skip-link {
+    position: absolute;
+    left: -999px;
+    top: -999px;
+    background: var(--card);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 8px;
+    z-index: 200;
+    border: 1px solid var(--line);
+  }
+  .skip-link:focus { left: 16px; top: 16px; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .visually-hidden {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* -------- header (shared with index.html) -------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .brand img { border-radius: 7px; }
+  .site-nav { display: flex; align-items: center; gap: 4px; }
+  .site-nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  .site-nav a:hover { color: var(--text); background: color-mix(in srgb, var(--brand) 10%, transparent); }
+  .site-nav a[aria-current="page"] { color: var(--text); background: color-mix(in srgb, var(--brand) 12%, transparent); }
+  .nav-cta {
+    margin-left: 4px;
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    padding: 9px 16px !important;
+  }
+  .nav-cta:hover { filter: brightness(1.08); }
+  @media (max-width: 720px) {
+    .site-nav a:not(.nav-cta) { display: none; }
+    .site-nav { gap: 0; }
+    .nav-cta { margin-left: 0; }
+  }
+
+  /* -------- buttons (shared with index.html) -------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--brand) 60%, transparent);
+  }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-ghost {
+    color: var(--text);
+    background: color-mix(in srgb, var(--card) 60%, transparent);
+    border-color: var(--line);
+  }
+  .btn-ghost:hover { border-color: var(--brand); }
+
+  /* -------- page intro -------- */
+  .section { padding: 44px 0; }
+  .section-lead { color: var(--muted); max-width: 680px; margin: 0 0 10px; }
+  .cfg-intro h1 {
+    font-size: clamp(1.8rem, 4.4vw, 2.6rem);
+    margin: 0 0 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .cfg-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--card) 70%, transparent);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 14px;
+    margin-top: 6px;
+  }
+  .cfg-note svg { width: 15px; height: 15px; flex: none; color: var(--brand); }
+
+  /* -------- preset cards -------- */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 18px 0 6px;
+  }
+  .preset-card {
+    text-align: left;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .preset-card:hover { border-color: var(--brand); }
+  .preset-card.active {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 25%, transparent);
+  }
+  .preset-card h3 { font-size: 1rem; }
+  .preset-card p { font-size: 0.87rem; color: var(--muted); margin: 0; }
+
+  /* -------- layout: controls + sidebar -------- */
+  .cfg-layout {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 26px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .cfg-layout { grid-template-columns: 1fr; }
+  }
+  .cfg-sidebar {
+    position: sticky;
+    top: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  @media (max-width: 900px) {
+    .cfg-sidebar { position: static; }
+  }
+
+  /* -------- control sections -------- */
+  .cfg-section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .cfg-section-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .cfg-field { margin-bottom: 14px; }
+  .cfg-field:last-child { margin-bottom: 0; }
+  .cfg-field label,
+  .cfg-field .cfg-field-label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+  .cfg-select, .cfg-textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .cfg-textarea { resize: vertical; min-height: 80px; }
+  .cfg-hint { font-size: 0.82rem; color: var(--muted); margin: 4px 0 0; }
+
+  .cfg-hexgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+    padding: 12px;
+    background: color-mix(in srgb, var(--card) 60%, var(--bg) 40%);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .cfg-hexrow { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+  .cfg-hexrow input[type="color"] {
+    width: 34px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: none; cursor: pointer;
+  }
+
+  /* toggle switches */
+  .tgl-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tgl-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .tgl-row:first-child { padding-top: 0; }
+  .tgl-copy { flex: 1; min-width: 0; }
+  .tgl-text { font-weight: 700; font-size: 0.9rem; }
+  .tgl-hint { font-size: 0.82rem; color: var(--muted); margin: 2px 0 0; }
+  .tgl {
+    position: relative;
+    width: 42px; height: 24px;
+    flex: none;
+    margin-top: 2px;
+  }
+  .tgl input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .tgl-track {
+    position: absolute;
+    inset: 0;
+    background: var(--line);
+    border-radius: 999px;
+    transition: background .15s ease;
+  }
+  .tgl-thumb {
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+    transition: transform .15s ease;
+  }
+  .tgl input:checked ~ .tgl-track { background: var(--brand); }
+  .tgl input:checked ~ .tgl-track .tgl-thumb { transform: translateX(18px); }
+  .tgl input:focus-visible ~ .tgl-track { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  /* -------- preview mock (shared token approach with index.html) -------- */
+  .mock-shell { width: 100%; max-width: 320px; margin: 0 auto; }
+  .popup-mock {
+    --pm-brand: #6D5EF6; --pm-brand-2: #8B7CF9;
+    --pm-card: #FFFFFF; --pm-card-2: #F5F5FA; --pm-line: #ECEBF3;
+    --pm-text: #1E2233; --pm-text-2: #6B7280; --pm-text-3: #9AA0AE;
+    --pm-none-bg: #E7F7EF; --pm-none-fg: #157A4E;
+    --pm-low-bg: #E8F0FE; --pm-low-fg: #1D4ED8;
+    --pm-med-bg: #FEF3E2; --pm-med-fg: #B45309;
+    --pm-high-bg: #FDECEC; --pm-high-fg: #B91C1C;
+    --pm-third-bg: #F1EDFB; --pm-third-fg: #6D5EF6;
+
+    background: var(--pm-card);
+    color: var(--pm-text);
+    border: 1px solid var(--pm-line);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 18px 50px -22px rgba(20, 15, 55, 0.35);
+    font-size: 13px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .popup-mock:not([data-theme]) {
+      --pm-card: #1C1B27; --pm-card-2: #232232; --pm-line: #2E2C3D;
+      --pm-text: #ECEBF5; --pm-text-2: #A6A3B8; --pm-text-3: #7C7990;
+      --pm-none-bg: #10352A; --pm-none-fg: #57D9A6;
+      --pm-low-bg: #16233F; --pm-low-fg: #7FAEF5;
+      --pm-med-bg: #3A2B12; --pm-med-fg: #F0B45C;
+      --pm-high-bg: #3A1B1E; --pm-high-fg: #F58A8A;
+      --pm-third-bg: #241F3D; --pm-third-fg: #B3A8F5;
+    }
+  }
+  .popup-mock[data-theme="dark"] {
+    --pm-card: #1C1B27; --pm-card-2: #232232; --pm-line: #2E2C3D;
+    --pm-text: #ECEBF5; --pm-text-2: #A6A3B8; --pm-text-3: #7C7990;
+    --pm-none-bg: #10352A; --pm-none-fg: #57D9A6;
+    --pm-low-bg: #16233F; --pm-low-fg: #7FAEF5;
+    --pm-med-bg: #3A2B12; --pm-med-fg: #F0B45C;
+    --pm-high-bg: #3A1B1E; --pm-high-fg: #F58A8A;
+    --pm-third-bg: #241F3D; --pm-third-fg: #B3A8F5;
+  }
+  .popup-mock[data-theme="catppuccin"] {
+    --pm-brand: #cba6f7; --pm-brand-2: #b4befe;
+    --pm-card: #1e1e2e; --pm-card-2: #313244; --pm-line: #45475a;
+    --pm-text: #cdd6f4; --pm-text-2: #a6adc8; --pm-text-3: #6c7086;
+    --pm-none-bg: #1e3229; --pm-none-fg: #a6e3a1;
+    --pm-low-bg: #1e2a3f; --pm-low-fg: #89b4fa;
+    --pm-med-bg: #33301c; --pm-med-fg: #f9e2af;
+    --pm-high-bg: #3a222b; --pm-high-fg: #f38ba8;
+    --pm-third-bg: #2a2440; --pm-third-fg: #cba6f7;
+  }
+  .popup-mock[data-theme="dracula"] {
+    --pm-brand: #bd93f9; --pm-brand-2: #ff79c6;
+    --pm-card: #282a36; --pm-card-2: #343746; --pm-line: #44475a;
+    --pm-text: #f8f8f2; --pm-text-2: #c7c9d1; --pm-text-3: #6272a4;
+    --pm-none-bg: #1c3327; --pm-none-fg: #50fa7b;
+    --pm-low-bg: #17323a; --pm-low-fg: #8be9fd;
+    --pm-med-bg: #3a2f1e; --pm-med-fg: #ffb86c;
+    --pm-high-bg: #3a1f22; --pm-high-fg: #ff5555;
+    --pm-third-bg: #2a2440; --pm-third-fg: #bd93f9;
+  }
+  .popup-mock[data-theme="nord"] {
+    --pm-brand: #88c0d0; --pm-brand-2: #81a1c1;
+    --pm-card: #2e3440; --pm-card-2: #3b4252; --pm-line: #434c5e;
+    --pm-text: #eceff4; --pm-text-2: #d8dee9; --pm-text-3: #7b88a1;
+    --pm-none-bg: #333d33; --pm-none-fg: #a3be8c;
+    --pm-low-bg: #2b3a40; --pm-low-fg: #88c0d0;
+    --pm-med-bg: #3b3627; --pm-med-fg: #ebcb8b;
+    --pm-high-bg: #3a2a2d; --pm-high-fg: #bf616a;
+    --pm-third-bg: #352d38; --pm-third-fg: #b48ead;
+  }
+  /* Colour-safe (Okabe-Ito) — mirrors popup.css [data-theme="colorblind"] */
+  .popup-mock[data-theme="colorblind"] {
+    --pm-brand: #0072B2; --pm-brand-2: #56B4E9;
+    --pm-card: #ffffff; --pm-card-2: #f2f2f2; --pm-line: #d0d0d0;
+    --pm-text: #111111; --pm-text-2: #444444; --pm-text-3: #6b6b6b;
+    --pm-none-bg: #d7f0e7; --pm-none-fg: #006e50;
+    --pm-low-bg: #d9ecf7; --pm-low-fg: #0072B2;
+    --pm-med-bg: #fbefd3; --pm-med-fg: #8a5e00;
+    --pm-high-bg: #fbe0d3; --pm-high-fg: #b04a00;
+    --pm-third-bg: #f7e6f0; --pm-third-fg: #a13c7a;
+  }
+  /* Custom — derived live from the 6 user hex values, mirroring popup.css's
+     :root[data-theme="custom"] color-mix() derivation. */
+  .popup-mock[data-theme="custom"] {
+    --pm-brand: var(--pm-c-brand);
+    --pm-brand-2: color-mix(in srgb, var(--pm-c-brand) 68%, #ffffff 32%);
+    --pm-card: var(--pm-c-bg);
+    --pm-card-2: var(--pm-c-surface);
+    --pm-line: color-mix(in srgb, var(--pm-c-surface) 68%, var(--pm-c-text) 32%);
+    --pm-text: var(--pm-c-text);
+    --pm-text-2: color-mix(in srgb, var(--pm-c-text) 66%, var(--pm-c-bg) 34%);
+    --pm-text-3: color-mix(in srgb, var(--pm-c-text) 44%, var(--pm-c-bg) 56%);
+    --pm-none-bg: color-mix(in srgb, #22B07D 16%, var(--pm-c-bg));
+    --pm-none-fg: color-mix(in srgb, #22B07D 72%, var(--pm-c-text) 28%);
+    --pm-low-bg: color-mix(in srgb, var(--pm-c-accent) 16%, var(--pm-c-bg));
+    --pm-low-fg: var(--pm-c-accent);
+    --pm-med-bg: color-mix(in srgb, #E8A13B 16%, var(--pm-c-bg));
+    --pm-med-fg: color-mix(in srgb, #E8A13B 74%, var(--pm-c-text) 26%);
+    --pm-high-bg: color-mix(in srgb, var(--pm-c-danger) 16%, var(--pm-c-bg));
+    --pm-high-fg: var(--pm-c-danger);
+    --pm-third-bg: color-mix(in srgb, var(--pm-c-brand) 15%, var(--pm-c-bg));
+    --pm-third-fg: var(--pm-c-brand);
+  }
+  .pm-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .pm-site { font-weight: 800; font-size: 13.5px; }
+  .pm-https {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    background: var(--pm-none-bg); color: var(--pm-none-fg);
+  }
+  .pm-https svg { width: 11px; height: 11px; }
+  .pm-rings { display: flex; gap: 10px; margin-bottom: 12px; }
+  .pm-ring-card { flex: 1; background: var(--pm-card-2); border-radius: 12px; padding: 10px 6px; text-align: center; }
+  .pm-ring {
+    width: 58px; height: 58px; margin: 0 auto 6px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; position: relative;
+    background: conic-gradient(var(--ring-fg) calc(var(--pct) * 3.6deg), var(--pm-line) 0deg);
+  }
+  .pm-ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--pm-card-2); }
+  .pm-ring span { position: relative; z-index: 1; font-size: 10.5px; font-weight: 800; }
+  .pm-ring-title { font-size: 10px; font-weight: 700; color: var(--pm-text-2); }
+  .pm-cookies { display: flex; flex-direction: column; gap: 6px; }
+  .pm-row { display: flex; align-items: center; gap: 8px; background: var(--pm-card-2); border-radius: 9px; padding: 7px 9px; font-size: 11.5px; }
+  .pm-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .pm-dot-none { background: var(--pm-none-fg); }
+  .pm-dot-third { background: var(--pm-third-fg); }
+  .pm-dot-high { background: var(--pm-high-fg); }
+  .pm-name { font-weight: 700; flex: 1; }
+  .pm-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+  .pm-row:nth-child(1) .pm-tag { background: var(--pm-third-bg); color: var(--pm-third-fg); }
+  .pm-row:nth-child(2) .pm-tag { background: var(--pm-none-bg); color: var(--pm-none-fg); }
+  .pm-row:nth-child(3) .pm-tag { background: var(--pm-high-bg); color: var(--pm-high-fg); }
+
+  /* -------- output panel -------- */
+  .cfg-output {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .cfg-output-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .cfg-output-head h2 { font-size: 1rem; margin: 0; }
+  .cfg-json {
+    max-height: 320px;
+    overflow: auto;
+    background: color-mix(in srgb, var(--card) 55%, var(--bg) 45%);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    font-size: 0.78rem;
+    white-space: pre;
+    margin: 0 0 12px;
+  }
+  .cfg-output-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .cfg-copy-status { font-size: 0.82rem; color: var(--brand); min-height: 1.2em; margin: 0 0 8px; }
+  .cfg-import-note { font-size: 0.82rem; color: var(--muted); margin: 0; }
+  .cfg-import-note strong { color: var(--text); }
+
+  /* -------- footer (shared with index.html) -------- */
+  .site-footer { border-top: 1px solid var(--line); padding: 34px 0 44px; }
+  .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .footer-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+  .footer-brand img { border-radius: 6px; }
+  .footer-nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .footer-nav a { font-size: 0.9rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+  .footer-nav a:hover { color: var(--text); }
+  .fine-print { width: 100%; font-size: 0.78rem; color: var(--muted); margin: 18px 0 0; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/toolingo128.png" width="28" height="28" alt="Toolingo logo" />
+      <span>Toolingo</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="index.html#features">Features</a>
+      <a href="configure.html" aria-current="page">Configure</a>
+      <a href="privacy.html">Privacy</a>
+      <a class="nav-cta" href="#" data-cta>Add to Chrome</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="section cfg-intro">
+    <div class="wrap">
+      <h1>Build your Toolingo configuration</h1>
+      <p class="section-lead">
+        Pick a starting point, tweak the details, and get a ready-to-import settings
+        profile for the Toolingo extension — theme, language, and every optional
+        privacy protection, all in one file.
+      </p>
+      <p class="cfg-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>
+        Everything on this page runs in your browser. Nothing you choose here is uploaded anywhere.
+      </p>
+
+      <h2 style="margin-top:32px;">Start from a preset</h2>
+      <p class="section-lead" style="margin-bottom:0;">Selecting a preset sets every control below — you can still change anything afterward.</p>
+      <div class="preset-grid" role="group" aria-label="Configuration presets">
+        <button type="button" class="preset-card" data-preset="balanced">
+          <h3>Balanced</h3>
+          <p>The extension's out-of-the-box defaults — sensible protections on, nothing aggressive.</p>
+        </button>
+        <button type="button" class="preset-card" data-preset="maximum">
+          <h3>Maximum privacy</h3>
+          <p>Turns on auto-clean, tracker blocking, the fingerprint noise shield, and banner auto-hide. Notifications stay on.</p>
+        </button>
+        <button type="button" class="preset-card" data-preset="quiet">
+          <h3>Quiet</h3>
+          <p>Same defaults, but with desktop notifications, the toolbar badge, and the weekly digest turned off.</p>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="wrap cfg-layout">
+      <div class="cfg-controls">
+
+        <div class="cfg-section">
+          <div class="cfg-section-title">Appearance</div>
+          <div class="cfg-field">
+            <label for="cfg-theme">Theme</label>
+            <select class="cfg-select" id="cfg-theme">
+              <option value="system">System (follows your OS)</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="catppuccin">Catppuccin</option>
+              <option value="dracula">Dracula</option>
+              <option value="nord">Nord</option>
+              <option value="colorblind">Colour-safe</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="cfg-field" id="cfg-custom-wrap" hidden>
+            <div class="cfg-field-label">Custom theme colours</div>
+            <div class="cfg-hexgrid">
+              <label class="cfg-hexrow"><input type="color" id="cfg-c-bg" /> Background</label>
+              <label class="cfg-hexrow"><input type="color" id="cfg-c-surface" /> Surface</label>
+              <label class="cfg-hexrow"><input type="color" id="cfg-c-brand" /> Brand</label>
+              <label class="cfg-hexrow"><input type="color" id="cfg-c-accent" /> Accent</label>
+              <label class="cfg-hexrow"><input type="color" id="cfg-c-text" /> Text</label>
+              <label class="cfg-hexrow"><input type="color" id="cfg-c-danger" /> High risk</label>
+            </div>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-language">Language</label>
+            <select class="cfg-select" id="cfg-language">
+              <option value="auto">Auto (browser language)</option>
+              <option value="en">English</option>
+              <option value="zh_CN">Chinese (Simplified)</option>
+              <option value="zh_TW">Chinese (Traditional)</option>
+              <option value="ru">Russian</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="pt_BR">Portuguese (Brazil)</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+            </select>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-toolbaricon">Toolbar icon</label>
+            <select class="cfg-select" id="cfg-toolbaricon">
+              <option value="light">Light lines (best on a dark toolbar)</option>
+              <option value="dark">Dark lines (best on a light toolbar)</option>
+              <option value="auto">Auto (follows the OS colour scheme only)</option>
+            </select>
+            <p class="cfg-hint">Chrome's own dark theme often doesn't flip the OS colour-scheme signal, so Auto alone can leave the wrong-colour icon on a dark toolbar.</p>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-bganim">Background animation</label>
+            <select class="cfg-select" id="cfg-bganim">
+              <option value="particles">Particles</option>
+              <option value="aurora">Aurora</option>
+              <option value="shimmer">Shimmer</option>
+              <option value="none">Off</option>
+            </select>
+            <p class="cfg-hint">Decorative backdrop behind the popup. Automatically disabled if "Smooth animations" is off or your system requests reduced motion.</p>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-defaulttab">Default tab</label>
+            <select class="cfg-select" id="cfg-defaulttab">
+              <option value="overview">Overview</option>
+              <option value="cookies">Cookies</option>
+              <option value="security">Security</option>
+              <option value="network">Network</option>
+              <option value="assistant">Assistant</option>
+            </select>
+            <p class="cfg-hint">"Assistant" only shows if Beta features and AI assistant chat are both enabled below — otherwise the popup falls back to Overview.</p>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Smooth animations</span>
+              <span class="tgl-hint">Popup UI motion. Disabled automatically when your system requests reduced motion.</span>
+            </span>
+            <label class="tgl">
+              <input type="checkbox" id="cfg-animations" />
+              <span class="tgl-track"><span class="tgl-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="cfg-section">
+          <div class="cfg-section-title">Privacy &amp; alerts</div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Desktop notifications</span>
+              <span class="tgl-hint">Shows a desktop alert when a site sets third-party cookies — at most one per page.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-thirdPartyNotifications" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Show site IP address</span>
+              <span class="tgl-hint">Looks up the current hostname via Google DNS — sends the visited domain off-device.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-ipLookupEnabled" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Show my public IP</span>
+              <span class="tgl-hint">Asks Cloudflare for your exit IP, with a best-effort VPN/datacenter hint via reverse DNS. Your IP is sent to those services while this is on.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-myIpLookupEnabled" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Network activity monitoring</span>
+              <span class="tgl-hint">Logs each page's requests (metadata only, on-device) for the popup's Network tab.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-networkMonitoring" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Auto-hide cookie banners</span>
+              <span class="tgl-hint">Best-effort: hides detected consent banners with CSS. It never rejects cookies for you and may occasionally miss a banner.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-bannerAutoHide" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+        </div>
+
+        <div class="cfg-section">
+          <div class="cfg-section-title">Cookies &amp; tracking</div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Show tracker count on icon</span>
+              <span class="tgl-hint">Displays the number of known trackers a site contacts as a badge on the toolbar icon.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-trackerBadge" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Auto-clean tracker cookies</span>
+              <span class="tgl-hint">Removes cookies from known tracker/ad domains when you close tabs. First-party and login cookies are never touched.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-autoClean" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+          <div class="cfg-field">
+            <label for="cfg-allowlist">Auto-clean allowlist</label>
+            <textarea class="cfg-textarea" id="cfg-allowlist" placeholder="doubleclick.net&#10;example.com" spellcheck="false"></textarea>
+            <p class="cfg-hint">One domain per line. Tracker domains listed here are never auto-cleaned. Applies only while Auto-clean is on.</p>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Weekly privacy digest</span>
+              <span class="tgl-hint">On-device weekly totals for known tracker contacts and cleaned cookies. No browsing history is stored.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-weeklyDigestEnabled" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Clean URL button</span>
+              <span class="tgl-hint">Shows a one-click button that strips common tracking parameters (utm_source, fbclid, gclid, and similar) from the address bar.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-cleanUrlButton" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+        </div>
+
+        <div class="cfg-section">
+          <div class="cfg-section-title">Privacy protection</div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Block known trackers (network)</span>
+              <span class="tgl-hint">Uses browser rules (declarativeNetRequest) to block third-party requests to known tracker domains. May occasionally break a site feature.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-trackerBlock" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Detect fingerprinting signals</span>
+              <span class="tgl-hint">Counts canvas and audio fingerprinting API calls. Counts only — nothing captured leaves your device.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-fingerprintDetect" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Fingerprint noise shield</span>
+              <span class="tgl-hint">Adds tiny noise to canvas reads to degrade fingerprinting accuracy. Best-effort: may not work on every site and can cause visual glitches.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-fingerprintShield" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+        </div>
+
+        <div class="cfg-section">
+          <div class="cfg-section-title">Beta / experimental</div>
+          <p class="cfg-hint" style="margin:-4px 0 12px;">Hidden in the popup until "Beta features" is on. Both AI features run Chrome's built-in on-device model only — nothing is uploaded.</p>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">Beta features</span>
+              <span class="tgl-hint">Unlocks the two early/device-limited tools below. Off by default.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-betaFeatures" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">AI privacy explain</span>
+              <span class="tgl-hint">On-device explanation of a site's privacy posture, using Chrome's built-in AI. Only active when Beta features is also on.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-aiExplainEnabled" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+          <div class="tgl-row">
+            <span class="tgl-copy">
+              <span class="tgl-text">AI assistant chat</span>
+              <span class="tgl-hint">Chat with an on-device assistant about the current site's cookies, trackers, and security. Only active when Beta features is also on.</span>
+            </span>
+            <label class="tgl"><input type="checkbox" id="cfg-assistantChatEnabled" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="cfg-sidebar">
+        <div class="cfg-section" style="margin-bottom:0;">
+          <div class="cfg-section-title">Live theme preview</div>
+          <div class="mock-shell">
+            <div class="popup-mock" id="cfg-mock" aria-hidden="true">
+              <div class="pm-header">
+                <span class="pm-site">example.com</span>
+                <span class="pm-https">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+                  Secure
+                </span>
+              </div>
+              <div class="pm-rings">
+                <div class="pm-ring-card">
+                  <div class="pm-ring" style="--pct:24; --ring-fg: var(--pm-none-fg);"><span>Low</span></div>
+                  <div class="pm-ring-title">SENSITIVITY</div>
+                </div>
+                <div class="pm-ring-card">
+                  <div class="pm-ring" style="--pct:62; --ring-fg: var(--pm-med-fg);"><span>Med</span></div>
+                  <div class="pm-ring-title">TRACKING</div>
+                </div>
+              </div>
+              <div class="pm-cookies">
+                <div class="pm-row"><span class="pm-dot pm-dot-third"></span><span class="pm-name">_ga</span><span class="pm-tag">Third-party</span></div>
+                <div class="pm-row"><span class="pm-dot pm-dot-none"></span><span class="pm-name">session_id</span><span class="pm-tag">First-party</span></div>
+                <div class="pm-row"><span class="pm-dot pm-dot-high"></span><span class="pm-name">fr</span><span class="pm-tag">Tracker</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cfg-output">
+          <div class="cfg-output-head">
+            <h2>Your settings profile</h2>
+          </div>
+          <pre class="cfg-json" id="cfg-json" aria-live="polite"></pre>
+          <div class="cfg-output-actions">
+            <button type="button" class="btn btn-primary" id="cfg-copy">Copy JSON</button>
+            <button type="button" class="btn btn-ghost" id="cfg-download">Download toolingo-settings.json</button>
+          </div>
+          <p class="cfg-copy-status" id="cfg-copy-status" role="status"></p>
+          <p class="cfg-import-note">
+            <strong>How to import:</strong> in the extension, open
+            Settings &rarr; Configuration &rarr; paste this JSON or choose the
+            downloaded file &rarr; Preview &rarr; Apply. Requires Toolingo
+            <strong>3.0.0</strong> or later.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <img src="assets/toolingo128.png" width="24" height="24" alt="" />
+      <span>Toolingo</span>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="configure.html" aria-current="page">Configure</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="support.html">Support</a>
+      <a href="https://github.com/JeFu0316">GitHub</a>
+    </nav>
+    <p class="fine-print">
+      Google Chrome™ and the Chrome logo are trademarks of Google LLC. Toolingo is an
+      independent project and is not affiliated with or endorsed by Google.
+    </p>
+  </div>
+</footer>
+
+<script>
+  // All "Add to Chrome" buttons read from this single constant.
+  var STORE_URL = 'https://chromewebstore.google.com/detail/privacy-insight-extension/jilgcdchlombhbkhgjehfahgcmdonpfi';
+  document.querySelectorAll('[data-cta]').forEach(function (el) {
+    el.href = STORE_URL;
+    el.target = '_blank';
+    el.rel = 'noopener noreferrer';
+  });
+
+  // ---------------------------------------------------------------------
+  // Settings contract mirrored from C:\PIE-dev\settings.js (PIE_SETTINGS).
+  // Keep this in sync with that file's DEFAULTS / VALID sets — this page
+  // must only ever emit keys/values mergeWithDefaults() there accepts.
+  // ---------------------------------------------------------------------
+  var CUSTOM_THEME_KEYS = ['bg', 'surface', 'brand', 'accent', 'text', 'danger'];
+  var DEFAULT_CUSTOM_THEME = {
+    bg: '#1C1B27', surface: '#232232', brand: '#6D5EF6',
+    accent: '#3B82F6', text: '#ECEBF5', danger: '#E5484D'
+  };
+  var DEFAULTS = {
+    schemaVersion: 1,
+    theme: 'system',
+    language: 'auto',
+    defaultTab: 'overview',
+    thirdPartyNotifications: true,
+    ipLookupEnabled: false,
+    myIpLookupEnabled: false,
+    networkMonitoring: true,
+    animations: true,
+    backgroundAnim: 'particles',
+    customTheme: Object.assign({}, DEFAULT_CUSTOM_THEME),
+    bannerAutoHide: false,
+    trackerBadge: true,
+    autoClean: false,
+    autoCleanAllowlist: [],
+    weeklyDigestEnabled: true,
+    cleanUrlButton: true,
+    trackerBlock: false,
+    fingerprintDetect: true,
+    fingerprintShield: false,
+    aiExplainEnabled: false,
+    assistantChatEnabled: false,
+    betaFeatures: false,
+    toolbarIcon: 'light'
+  };
+  var VALID = {
+    theme: ['system', 'light', 'dark', 'catppuccin', 'dracula', 'nord', 'colorblind', 'custom'],
+    defaultTab: ['overview', 'cookies', 'security', 'network', 'assistant'],
+    backgroundAnim: ['none', 'aurora', 'particles', 'shimmer'],
+    toolbarIcon: ['auto', 'light', 'dark'],
+    language: ['auto', 'en', 'zh_CN', 'zh_TW', 'ru', 'es', 'fr', 'de', 'pt_BR', 'ja', 'ko']
+  };
+  var BOOLEAN_KEYS = [
+    'thirdPartyNotifications', 'ipLookupEnabled', 'myIpLookupEnabled', 'networkMonitoring',
+    'animations', 'bannerAutoHide', 'trackerBadge', 'autoClean', 'weeklyDigestEnabled',
+    'cleanUrlButton', 'trackerBlock', 'fingerprintDetect', 'fingerprintShield',
+    'aiExplainEnabled', 'assistantChatEnabled', 'betaFeatures'
+  ];
+
+  function cloneDefaults() {
+    var d = JSON.parse(JSON.stringify(DEFAULTS));
+    return d;
+  }
+
+  var PRESETS = {
+    balanced: {},
+    maximum: {
+      autoClean: true,
+      trackerBlock: true,
+      fingerprintShield: true,
+      bannerAutoHide: true,
+      thirdPartyNotifications: true
+    },
+    quiet: {
+      thirdPartyNotifications: false,
+      trackerBadge: false,
+      weeklyDigestEnabled: false
+    }
+  };
+
+  var state = cloneDefaults();
+
+  function $(id) { return document.getElementById(id); }
+
+  function syncControlsFromState() {
+    $('cfg-theme').value = state.theme;
+    $('cfg-language').value = state.language;
+    $('cfg-toolbaricon').value = state.toolbarIcon;
+    $('cfg-bganim').value = state.backgroundAnim;
+    $('cfg-defaulttab').value = state.defaultTab;
+    $('cfg-animations').checked = state.animations;
+    BOOLEAN_KEYS.forEach(function (k) {
+      var el = $('cfg-' + k);
+      if (el) el.checked = state[k];
+    });
+    CUSTOM_THEME_KEYS.forEach(function (k) {
+      $('cfg-c-' + k).value = state.customTheme[k];
+    });
+    $('cfg-allowlist').value = state.autoCleanAllowlist.join('\n');
+    $('cfg-custom-wrap').hidden = state.theme !== 'custom';
+  }
+
+  function syncPreview() {
+    var mock = $('cfg-mock');
+    if (state.theme === 'system') {
+      mock.removeAttribute('data-theme');
+    } else {
+      mock.setAttribute('data-theme', state.theme);
+    }
+    if (state.theme === 'custom') {
+      mock.style.setProperty('--pm-c-bg', state.customTheme.bg);
+      mock.style.setProperty('--pm-c-surface', state.customTheme.surface);
+      mock.style.setProperty('--pm-c-brand', state.customTheme.brand);
+      mock.style.setProperty('--pm-c-accent', state.customTheme.accent);
+      mock.style.setProperty('--pm-c-text', state.customTheme.text);
+      mock.style.setProperty('--pm-c-danger', state.customTheme.danger);
+    }
+  }
+
+  function normalizeAllowlistLine(raw) {
+    var s = String(raw || '').trim().toLowerCase();
+    if (!s) return '';
+    // Best-effort client-side tidy only — the extension re-validates and
+    // normalizes to a base domain on import (see settings.js).
+    s = s.replace(/^[a-z]+:\/\//, '').split('/')[0].split('?')[0];
+    return s;
+  }
+
+  function readAllowlistFromTextarea() {
+    var lines = $('cfg-allowlist').value.split(/\r?\n/);
+    var seen = Object.create(null);
+    var out = [];
+    lines.forEach(function (line) {
+      var d = normalizeAllowlistLine(line);
+      if (d && d.indexOf('.') !== -1 && !seen[d]) {
+        seen[d] = true;
+        out.push(d);
+      }
+    });
+    return out;
+  }
+
+  function buildProfile() {
+    var settings = {
+      schemaVersion: DEFAULTS.schemaVersion,
+      theme: state.theme,
+      language: state.language,
+      defaultTab: state.defaultTab,
+      thirdPartyNotifications: state.thirdPartyNotifications,
+      ipLookupEnabled: state.ipLookupEnabled,
+      myIpLookupEnabled: state.myIpLookupEnabled,
+      networkMonitoring: state.networkMonitoring,
+      animations: state.animations,
+      backgroundAnim: state.backgroundAnim,
+      customTheme: Object.assign({}, state.customTheme),
+      bannerAutoHide: state.bannerAutoHide,
+      trackerBadge: state.trackerBadge,
+      autoClean: state.autoClean,
+      autoCleanAllowlist: state.autoCleanAllowlist.slice(),
+      weeklyDigestEnabled: state.weeklyDigestEnabled,
+      cleanUrlButton: state.cleanUrlButton,
+      trackerBlock: state.trackerBlock,
+      fingerprintDetect: state.fingerprintDetect,
+      fingerprintShield: state.fingerprintShield,
+      aiExplainEnabled: state.aiExplainEnabled,
+      assistantChatEnabled: state.assistantChatEnabled,
+      betaFeatures: state.betaFeatures,
+      toolbarIcon: state.toolbarIcon
+    };
+    return { kind: 'toolingo-settings', toolingo: 'site', settings: settings };
+  }
+
+  function render() {
+    syncPreview();
+    $('cfg-json').textContent = JSON.stringify(buildProfile(), null, 2);
+  }
+
+  function clearPresetHighlight() {
+    document.querySelectorAll('.preset-card').forEach(function (b) {
+      b.classList.remove('active');
+    });
+  }
+
+  function applyPreset(name) {
+    state = cloneDefaults();
+    Object.assign(state, PRESETS[name] || {});
+    syncControlsFromState();
+    render();
+    clearPresetHighlight();
+    var btn = document.querySelector('.preset-card[data-preset="' + name + '"]');
+    if (btn) btn.classList.add('active');
+  }
+
+  document.querySelectorAll('.preset-card').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyPreset(btn.getAttribute('data-preset'));
+    });
+  });
+
+  $('cfg-theme').addEventListener('change', function (e) {
+    state.theme = VALID.theme.indexOf(e.target.value) !== -1 ? e.target.value : DEFAULTS.theme;
+    $('cfg-custom-wrap').hidden = state.theme !== 'custom';
+    clearPresetHighlight();
+    render();
+  });
+  $('cfg-language').addEventListener('change', function (e) {
+    state.language = VALID.language.indexOf(e.target.value) !== -1 ? e.target.value : DEFAULTS.language;
+    clearPresetHighlight();
+    render();
+  });
+  $('cfg-toolbaricon').addEventListener('change', function (e) {
+    state.toolbarIcon = VALID.toolbarIcon.indexOf(e.target.value) !== -1 ? e.target.value : DEFAULTS.toolbarIcon;
+    clearPresetHighlight();
+    render();
+  });
+  $('cfg-bganim').addEventListener('change', function (e) {
+    state.backgroundAnim = VALID.backgroundAnim.indexOf(e.target.value) !== -1 ? e.target.value : DEFAULTS.backgroundAnim;
+    clearPresetHighlight();
+    render();
+  });
+  $('cfg-defaulttab').addEventListener('change', function (e) {
+    state.defaultTab = VALID.defaultTab.indexOf(e.target.value) !== -1 ? e.target.value : DEFAULTS.defaultTab;
+    clearPresetHighlight();
+    render();
+  });
+  $('cfg-animations').addEventListener('change', function (e) {
+    state.animations = !!e.target.checked;
+    clearPresetHighlight();
+    render();
+  });
+  BOOLEAN_KEYS.forEach(function (k) {
+    var el = $('cfg-' + k);
+    if (!el) return;
+    el.addEventListener('change', function (e) {
+      state[k] = !!e.target.checked;
+      clearPresetHighlight();
+      render();
+    });
+  });
+  CUSTOM_THEME_KEYS.forEach(function (k) {
+    $('cfg-c-' + k).addEventListener('input', function (e) {
+      state.customTheme[k] = e.target.value;
+      clearPresetHighlight();
+      render();
+    });
+  });
+  $('cfg-allowlist').addEventListener('input', function () {
+    state.autoCleanAllowlist = readAllowlistFromTextarea();
+    clearPresetHighlight();
+    render();
+  });
+
+  $('cfg-copy').addEventListener('click', function () {
+    var text = JSON.stringify(buildProfile(), null, 2);
+    var status = $('cfg-copy-status');
+    function ok() { status.textContent = 'Copied to clipboard.'; }
+    function fail() { status.textContent = 'Could not copy automatically — select the JSON above and copy manually.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, fail);
+    } else {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        ok();
+      } catch (_) {
+        fail();
+      }
+    }
+  });
+
+  $('cfg-download').addEventListener('click', function () {
+    var text = JSON.stringify(buildProfile(), null, 2);
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'toolingo-settings.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    $('cfg-copy-status').textContent = 'Downloaded toolingo-settings.json.';
+  });
+
+  // Initial paint — Balanced (defaults) selected.
+  applyPreset('balanced');
+</script>
+</body>
+</html>
