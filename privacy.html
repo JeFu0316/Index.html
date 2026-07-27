@@ -62,7 +62,7 @@
   <main>
     <article class="card">
       <h1>Privacy Policy for Toolingo</h1>
-      <p class="meta">Privacy Insight · Last updated: 23 July 2026</p>
+      <p class="meta">Privacy Insight · Toolingo 3.0.0 · Last updated: 27 July 2026</p>
 
       <p class="note">
         Toolingo is the public brand for the product formerly listed as
@@ -91,35 +91,45 @@
         Cookie analysis, tracker classification, network logging, banner detection,
         notifications, and cookie cleaning all run <strong>on your device</strong>.
         Toolingo does not send your cookies, browsing history, or request logs to a
-        server controlled by the developer, and nothing is sold. The one exception
-        is the optional user-initiated feedback form (see "Optional feedback reports"
-        below), which sends only the form fields you type.
+        server controlled by the developer, and nothing is sold. A small number of
+        other optional, disclosed features — described in the sections below —
+        send a narrow, specific set of data off-device, and only when you use them:
+        the IP lookups, an optional feedback form, an optional cloud AI connection
+        using your own API key, and a website settings sync you trigger yourself.
       </p>
 
       <h2>Optional off-device lookups</h2>
       <p>
-        Two optional features (both <strong>off by default</strong>) contact
-        third-party resolvers:
+        Two optional features contact third-party resolvers to show information
+        about the current site or your own connection. As of version 3.0.0, both
+        are <strong>enabled by default for new installs</strong> — you can turn
+        either off at any time in Settings, and doing so stops that lookup
+        immediately with no further requests. If you installed Toolingo before
+        this change, upgrading does not silently turn these on for you: your
+        extension keeps whatever value you had before (off, unless you had
+        already switched it on) until you explicitly opt in yourself.
       </p>
       <ul>
         <li>
           <strong>Show site IP address</strong> — asks Google Public DNS
           (<code>https://dns.google/resolve</code>) to resolve the current site’s
-          hostname. Sends the <em>hostname only</em>.
+          hostname to an IP address. Sends the <em>hostname only</em>.
         </li>
         <li>
           <strong>Show my public IP</strong> — asks Cloudflare
           (<code>https://www.cloudflare.com/cdn-cgi/trace</code>) for your exit IP,
-          then may ask Google Public DNS for a reverse-DNS (PTR) record to give a
-          <em>best-effort</em> hint whether the exit looks like a VPN, proxy, or
-          datacenter versus a typical residential/mobile ISP. That hint is not a
-          guarantee and does not mean your browsing is “secure.” Your public IP is
-          visible to those services while the toggle is on.
+          then may ask Google Public DNS for a reverse-DNS (PTR) record on that IP
+          to give a <em>best-effort</em> hint whether the exit looks like a VPN,
+          proxy, or datacenter versus a typical residential/mobile ISP. That hint
+          is not a guarantee and does not mean your browsing is “secure.” Your
+          public IP is visible to those services while the toggle is on.
         </li>
       </ul>
       <p>
-        Leave both toggles off to avoid those lookups. Normal page loading by the
-        browser is separate from Toolingo.
+        Turning a toggle off in Settings stops that lookup and any requests it
+        makes (including the reverse-DNS follow-up for your public IP). Normal
+        page loading by the browser is separate from Toolingo and is unaffected
+        by these settings.
       </p>
 
       <h2>Data storage</h2>
@@ -155,40 +165,129 @@
       <h2>Data sharing</h2>
       <p>
         We do not sell or share your data with advertisers or data brokers.
-        The only third-party contacts that can occur are the optional Google DNS
-        and Cloudflare lookups described above, and the user-initiated feedback
-        report described in the section above.
+        The only third-party contacts that can occur are: the optional Google DNS
+        and Cloudflare lookups described above; the user-initiated feedback report
+        described above; the optional cloud AI connection described below, which
+        uses your own API key and goes directly to the provider you chose; and the
+        website settings sync described below, which only ever exchanges settings
+        with Toolingo's own official site.
       </p>
 
-      <h2>Tracker blocking (opt-in)</h2>
+      <h2>Tracker blocking</h2>
       <p>
-        When you enable <strong>Block known trackers</strong> in Settings, Toolingo
+        When <strong>Block known trackers</strong> is on in Settings, Toolingo
         installs browser-level blocking rules (<code>declarativeNetRequest</code>)
         from a bundled, static list of known tracker domains. Rules apply to
         third-party requests only; your own site’s requests are never blocked.
         No browsing data leaves your device to apply these rules — the list is
-        shipped with the extension. Disabling the toggle removes all rules immediately.
+        shipped with the extension. Turning the toggle off removes all rules
+        immediately. As of version 3.0.0 this is <strong>on by default for new
+        installs</strong>; if you installed Toolingo earlier, upgrading keeps your
+        previous setting (off, unless you had already turned it on) until you
+        choose to enable it yourself — see the one-time in-popup notice after an
+        update for details.
       </p>
 
-      <h2>Fingerprint signal detection (opt-in)</h2>
+      <h2>Fingerprint signal detection</h2>
       <p>
         When <strong>Detect fingerprinting signals</strong> is on (default), a
         small script counts how many times the active page calls canvas and audio
         fingerprinting APIs. Only aggregate counts (integers) are reported to the
         extension popup — no pixel data, audio buffers, or page content is captured
-        or stored. An optional noise shield (off by default) adds tiny random
-        perturbations to canvas reads; it is best-effort and may not work on all sites.
+        or stored. An optional noise shield adds tiny random perturbations to
+        canvas reads; it is best-effort and may not work on all sites. As of
+        version 3.0.0 the shield is <strong>on by default for new installs</strong>
+        (previously off); existing users keep their prior setting until they opt
+        in, following the same update-notice migration as tracker blocking above.
       </p>
 
-      <h2>On-device AI privacy explain (opt-in)</h2>
+      <h2>AI Assistant — on-device tier (beta, opt-in)</h2>
       <p>
-        When you enable <strong>AI privacy explain</strong> in Settings, Toolingo
-        uses Chrome’s built-in on-device LanguageModel API (Gemini Nano or similar)
-        to generate a plain-language explanation of the current site’s privacy posture.
-        <strong>No data is sent to any cloud service or third-party AI provider.</strong>
-        Only structured, non-identifying findings (cookie counts, tracker category labels,
-        block statistics) are passed to the on-device model — cookie values, URLs, or
-        browsing history are never included.
+        Toolingo's optional AI Assistant panel (beta — hidden until you enable
+        Beta features and the Assistant tab in Settings) tries an on-device model
+        first: Chrome’s built-in <strong>Gemini Nano</strong> (LanguageModel /
+        Prompt API), when your browser and hardware support it.
+        <strong>No data is sent to any cloud service or third-party AI provider</strong>
+        in this tier. Only structured, non-identifying findings (cookie counts,
+        tracker category labels, block statistics) are passed to the on-device
+        model — cookie values, URLs, or browsing history are never included. If
+        the on-device model isn't available, the Assistant falls back to
+        keyword-only commands (see below) or, only if you've connected one, your
+        own cloud AI key (next section) — never a silent failure.
+      </p>
+
+      <h2>AI Assistant — optional cloud AI, bring your own key (beta, opt-in)</h2>
+      <p>
+        The Assistant's second tier only ever runs if you have chosen a provider
+        (Google Gemini or OpenRouter), explicitly ticked that provider's consent
+        checkbox, and entered a working API key — all three are checked before
+        Toolingo makes any request. When active, Toolingo sends a request
+        <strong>directly from your browser to the provider you chose</strong>
+        (<code>generativelanguage.googleapis.com</code> for Gemini, or
+        <code>openrouter.ai</code> for OpenRouter), authenticated with your own
+        key. <strong>No Toolingo server is involved at any point.</strong> Each
+        request includes:
+      </p>
+      <ul>
+        <li>The current site’s hostname.</li>
+        <li>Whether the connection is HTTPS or not.</li>
+        <li>Aggregate privacy counts for that site — cookie, tracker, and
+          fingerprinting-signal counts and score labels (e.g. “Tracking: High”)
+          — never individual cookie values.</li>
+        <li>The chat message(s) you type into the Assistant panel.</li>
+      </ul>
+      <p>
+        <strong>Cookie values and browsing history are never sent</strong> to a
+        cloud AI provider, in this tier or any other. Your API key is stored
+        locally: in <code>chrome.storage.session</code> (cleared when you close
+        the browser) by default, or in <code>chrome.storage.local</code> only if
+        you tick “Remember on this device.” The key is <strong>never</strong>
+        written to <code>chrome.storage.sync</code>, never synced to Google’s
+        servers, and never included in an exported settings profile. Choosing
+        “Disconnect” in the Assistant panel deletes the stored key from your
+        device immediately. This tier is entirely opt-in and, like the rest of
+        the Assistant, beta-gated and off until you turn it on.
+      </p>
+      <p>
+        A third tier — simple keyword-only commands (show cookies, clean cookies,
+        clean URL, and similar) — needs no model at all and never makes a network
+        request; it is used whenever neither AI tier above is available or enabled.
+      </p>
+
+      <h2>Website settings sync (Configure page)</h2>
+      <p>
+        Toolingo's Configure page, hosted at
+        <a href="https://jefu0316.github.io/">jefu0316.github.io</a> (this same
+        official site), can exchange <strong>settings only</strong> with the
+        extension you already have installed — never cookies or browsing data —
+        and only when you click a button on that page.
+      </p>
+      <ul>
+        <li>The extension only accepts these messages from pages on
+          <code>https://jefu0316.github.io/</code>; requests from any other origin
+          are ignored.</li>
+        <li>On your explicit click, the Configure page can ask the extension to
+          report your current settings so it can display them for you to review.</li>
+        <li>On your explicit click, the Configure page can send a settings profile
+          back to the extension; the extension validates every value before
+          applying it and shows a confirmation notification when it does.</li>
+        <li>There is no background or automatic sync in either direction —
+          nothing happens unless you click a button on the Configure page while
+          it is open.</li>
+      </ul>
+
+      <h2>Trusted domains list</h2>
+      <p>
+        Toolingo bundles a static, on-device list of sign-in and payment domains
+        (major identity providers and checkout processors) that Auto-Clean and the
+        manual “Clean now” action never touch, so cleaning up trackers can’t
+        accidentally break your login or checkout on an unrelated site. The same
+        bundle also flags a set of well-known ad-network domains for the weekly
+        digest: those domains are still blocked and cleaned exactly like any other
+        known tracker — they are only grouped together in the digest’s display so
+        less-familiar trackers stay visible. Both lists are static, ship with the
+        extension, and are never looked up or downloaded at runtime. Full lists:
+        <a href="trusted-domains.html">trusted-domains.html</a>.
       </p>
 
       <h2>Clean URLs (manual action)</h2>
@@ -205,9 +304,9 @@
         <li><code>cookies</code> — read and delete cookies for analysis and user-requested cleanup.</li>
         <li><code>tabs</code> — identify the active page to scope the scan and apply Clean URL.</li>
         <li><code>webRequest</code> — observe request metadata (no blocking or modification).</li>
-        <li><code>declarativeNetRequest</code> — optional opt-in tracker blocking via browser rules; no data leaves the device.</li>
+        <li><code>declarativeNetRequest</code> — tracker-blocking browser rules (on by default for new installs; existing users keep their prior setting until they opt in, and it's always toggleable in Settings); no data leaves the device.</li>
         <li><code>&lt;all_urls&gt;</code> — work on whichever site you visit (sites cannot be known in advance).</li>
-        <li><code>storage</code> — save your settings (sync) and weekly digest aggregates and block stats (local).</li>
+        <li><code>storage</code> — save your settings (sync), weekly digest aggregates and block stats (local), and — only if you connect one — your cloud-AI key (session by default, or this device’s local storage if you choose “Remember”; never sync).</li>
         <li><code>notifications</code> — optional desktop alerts about third-party cookies.</li>
       </ul>
 
