@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Configure — Toolingo settings-profile builder</title>
-<meta name="description" content="Build a Toolingo settings profile visually — pick a theme, language, and privacy protections, then copy or download the JSON to import into the extension. Everything runs in your browser; nothing is uploaded." />
+<meta name="description" content="Build a Toolingo settings profile visually — pick a theme, language, and privacy protections, then apply it straight to the extension (or copy/download the JSON as a manual fallback). Everything runs in your browser; nothing is uploaded unless you click Apply, and even then only your settings — never cookies or browsing data — are sent to your own installed extension." />
 <meta name="theme-color" content="#12111a" />
 <link rel="icon" href="assets/toolingo128.png" />
 <style>
@@ -534,15 +534,15 @@
       <div class="preset-grid" role="group" aria-label="Configuration presets">
         <button type="button" class="preset-card" data-preset="balanced">
           <h3>Balanced</h3>
-          <p>The extension's out-of-the-box defaults — sensible protections on, nothing aggressive.</p>
+          <p>The extension's out-of-the-box defaults — auto-clean, tracker blocking, the fingerprint shield, and banner auto-hide are already on; desktop notifications stay off.</p>
         </button>
         <button type="button" class="preset-card" data-preset="maximum">
           <h3>Maximum privacy</h3>
-          <p>Turns on auto-clean, tracker blocking, the fingerprint noise shield, and banner auto-hide. Notifications stay on.</p>
+          <p>Most protections are already on by default — this preset additionally turns on desktop notifications, so you see every third-party cookie as it happens.</p>
         </button>
         <button type="button" class="preset-card" data-preset="quiet">
           <h3>Quiet</h3>
-          <p>Same defaults, but with desktop notifications, the toolbar badge, and the weekly digest turned off.</p>
+          <p>Same defaults, but with the weekly privacy digest turned off.</p>
         </button>
       </div>
     </div>
@@ -593,15 +593,6 @@
               <option value="ja">Japanese</option>
               <option value="ko">Korean</option>
             </select>
-          </div>
-          <div class="cfg-field">
-            <label for="cfg-toolbaricon">Toolbar icon</label>
-            <select class="cfg-select" id="cfg-toolbaricon">
-              <option value="light">Light lines (best on a dark toolbar)</option>
-              <option value="dark">Dark lines (best on a light toolbar)</option>
-              <option value="auto">Auto (follows the OS colour scheme only)</option>
-            </select>
-            <p class="cfg-hint">Chrome's own dark theme often doesn't flip the OS colour-scheme signal, so Auto alone can leave the wrong-colour icon on a dark toolbar.</p>
           </div>
           <div class="cfg-field">
             <label for="cfg-bganim">Background animation</label>
@@ -679,13 +670,6 @@
           <div class="cfg-section-title">Cookies &amp; tracking</div>
           <div class="tgl-row">
             <span class="tgl-copy">
-              <span class="tgl-text">Show tracker count on icon</span>
-              <span class="tgl-hint">Displays the number of known trackers a site contacts as a badge on the toolbar icon.</span>
-            </span>
-            <label class="tgl"><input type="checkbox" id="cfg-trackerBadge" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
-          </div>
-          <div class="tgl-row">
-            <span class="tgl-copy">
               <span class="tgl-text">Auto-clean tracker cookies</span>
               <span class="tgl-hint">Removes cookies from known tracker/ad domains when you close tabs. First-party and login cookies are never touched.</span>
             </span>
@@ -694,7 +678,7 @@
           <div class="cfg-field">
             <label for="cfg-allowlist">Auto-clean allowlist</label>
             <textarea class="cfg-textarea" id="cfg-allowlist" placeholder="doubleclick.net&#10;example.com" spellcheck="false"></textarea>
-            <p class="cfg-hint">One domain per line. Tracker domains listed here are never auto-cleaned. Applies only while Auto-clean is on.</p>
+            <p class="cfg-hint">One domain per line. Tracker domains listed here are never auto-cleaned. Applies only while Auto-clean is on. A separate, always-protected set of sign-in/checkout domains is never touched either way — see <a href="trusted-domains.html">trusted domains</a>.</p>
           </div>
           <div class="tgl-row">
             <span class="tgl-copy">
@@ -739,20 +723,13 @@
 
         <div class="cfg-section">
           <div class="cfg-section-title">Beta / experimental</div>
-          <p class="cfg-hint" style="margin:-4px 0 12px;">Hidden in the popup until "Beta features" is on. Both AI features run Chrome's built-in on-device model only — nothing is uploaded.</p>
+          <p class="cfg-hint" style="margin:-4px 0 12px;">Hidden in the popup until "Beta features" is on. Runs Chrome's built-in on-device model only — nothing is uploaded.</p>
           <div class="tgl-row">
             <span class="tgl-copy">
               <span class="tgl-text">Beta features</span>
-              <span class="tgl-hint">Unlocks the two early/device-limited tools below. Off by default.</span>
+              <span class="tgl-hint">Unlocks the early/device-limited tool below. Off by default.</span>
             </span>
             <label class="tgl"><input type="checkbox" id="cfg-betaFeatures" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
-          </div>
-          <div class="tgl-row">
-            <span class="tgl-copy">
-              <span class="tgl-text">AI privacy explain</span>
-              <span class="tgl-hint">On-device explanation of a site's privacy posture, using Chrome's built-in AI. Only active when Beta features is also on.</span>
-            </span>
-            <label class="tgl"><input type="checkbox" id="cfg-aiExplainEnabled" /><span class="tgl-track"><span class="tgl-thumb"></span></span></label>
           </div>
           <div class="tgl-row">
             <span class="tgl-copy">
@@ -798,19 +775,35 @@
 
         <div class="cfg-output">
           <div class="cfg-output-head">
+            <h2>Sync with Toolingo</h2>
+          </div>
+          <p class="section-lead" style="margin-bottom:14px;">
+            If Toolingo is installed in this browser, apply this profile directly —
+            no copying or pasting needed. Nothing is uploaded; the profile is sent
+            straight from this page to your own installed extension.
+          </p>
+          <div class="cfg-output-actions">
+            <button type="button" class="btn btn-ghost" id="cfg-load">Load my current settings</button>
+            <button type="button" class="btn btn-primary" id="cfg-apply">Apply to extension</button>
+          </div>
+          <p class="cfg-copy-status" id="cfg-sync-status" role="status"></p>
+        </div>
+
+        <div class="cfg-output">
+          <div class="cfg-output-head">
             <h2>Your settings profile</h2>
           </div>
           <pre class="cfg-json" id="cfg-json" aria-live="polite"></pre>
           <div class="cfg-output-actions">
-            <button type="button" class="btn btn-primary" id="cfg-copy">Copy JSON</button>
+            <button type="button" class="btn btn-ghost" id="cfg-copy">Copy JSON</button>
             <button type="button" class="btn btn-ghost" id="cfg-download">Download toolingo-settings.json</button>
           </div>
           <p class="cfg-copy-status" id="cfg-copy-status" role="status"></p>
           <p class="cfg-import-note">
-            <strong>How to import:</strong> in the extension, open
-            Settings &rarr; Configuration &rarr; paste this JSON or choose the
-            downloaded file &rarr; Preview &rarr; Apply. Requires Toolingo
-            <strong>3.0.0</strong> or later.
+            <strong>Manual fallback:</strong> if "Apply to extension" above
+            doesn't detect Toolingo (a different browser, or an unpacked dev
+            build), copy or download this JSON instead and bring it over
+            yourself. Requires Toolingo <strong>3.0.0</strong> or later.
           </p>
         </div>
       </div>
@@ -857,44 +850,44 @@
     bg: '#1C1B27', surface: '#232232', brand: '#6D5EF6',
     accent: '#3B82F6', text: '#ECEBF5', danger: '#E5484D'
   };
+  // 3.0.0 Batch 4: matches settings.js's current DEFAULTS exactly, minus the
+  // internal schemaVersion/protectionOfferPending bookkeeping keys (those are
+  // never emitted — see buildProfile()). toolbarIcon/trackerBadge/
+  // aiExplainEnabled were removed as settings entirely in 3.0.0 Batch 2 and
+  // must never appear here either.
   var DEFAULTS = {
-    schemaVersion: 1,
     theme: 'system',
     language: 'auto',
     defaultTab: 'overview',
-    thirdPartyNotifications: true,
-    ipLookupEnabled: false,
-    myIpLookupEnabled: false,
+    thirdPartyNotifications: false,
+    ipLookupEnabled: true,
+    myIpLookupEnabled: true,
     networkMonitoring: true,
     animations: true,
     backgroundAnim: 'particles',
     customTheme: Object.assign({}, DEFAULT_CUSTOM_THEME),
-    bannerAutoHide: false,
-    trackerBadge: true,
-    autoClean: false,
+    bannerAutoHide: true,
+    autoClean: true,
     autoCleanAllowlist: [],
     weeklyDigestEnabled: true,
     cleanUrlButton: true,
-    trackerBlock: false,
+    trackerBlock: true,
     fingerprintDetect: true,
-    fingerprintShield: false,
-    aiExplainEnabled: false,
+    fingerprintShield: true,
     assistantChatEnabled: false,
-    betaFeatures: false,
-    toolbarIcon: 'light'
+    betaFeatures: false
   };
   var VALID = {
     theme: ['system', 'light', 'dark', 'catppuccin', 'dracula', 'nord', 'colorblind', 'custom'],
     defaultTab: ['overview', 'cookies', 'security', 'network', 'assistant'],
     backgroundAnim: ['none', 'aurora', 'particles', 'shimmer'],
-    toolbarIcon: ['auto', 'light', 'dark'],
     language: ['auto', 'en', 'zh_CN', 'zh_TW', 'ru', 'es', 'fr', 'de', 'pt_BR', 'ja', 'ko']
   };
   var BOOLEAN_KEYS = [
     'thirdPartyNotifications', 'ipLookupEnabled', 'myIpLookupEnabled', 'networkMonitoring',
-    'animations', 'bannerAutoHide', 'trackerBadge', 'autoClean', 'weeklyDigestEnabled',
+    'animations', 'bannerAutoHide', 'autoClean', 'weeklyDigestEnabled',
     'cleanUrlButton', 'trackerBlock', 'fingerprintDetect', 'fingerprintShield',
-    'aiExplainEnabled', 'assistantChatEnabled', 'betaFeatures'
+    'assistantChatEnabled', 'betaFeatures'
   ];
 
   function cloneDefaults() {
@@ -902,18 +895,16 @@
     return d;
   }
 
+  // Balanced = the shipped defaults as-is (protections on, notifications off).
+  // Maximum privacy = defaults + desktop notifications on (most protections
+  // are already on by default now, so this preset's only addition is alerts).
+  // Quiet = defaults + the weekly digest off.
   var PRESETS = {
     balanced: {},
     maximum: {
-      autoClean: true,
-      trackerBlock: true,
-      fingerprintShield: true,
-      bannerAutoHide: true,
       thirdPartyNotifications: true
     },
     quiet: {
-      thirdPartyNotifications: false,
-      trackerBadge: false,
       weeklyDigestEnabled: false
     }
   };
@@ -925,7 +916,6 @@
   function syncControlsFromState() {
     $('cfg-theme').value = state.theme;
     $('cfg-language').value = state.language;
-    $('cfg-toolbaricon').value = state.toolbarIcon;
     $('cfg-bganim').value = state.backgroundAnim;
     $('cfg-defaulttab').value = state.defaultTab;
     $('cfg-animations').checked = state.animations;
@@ -981,8 +971,9 @@
   }
 
   function buildProfile() {
+    // schemaVersion / protectionOfferPending are internal extension
+    // bookkeeping — never emitted here (see settings.js exportProfile()).
     var settings = {
-      schemaVersion: DEFAULTS.schemaVersion,
       theme: state.theme,
       language: state.language,
       defaultTab: state.defaultTab,
@@ -994,7 +985,6 @@
       backgroundAnim: state.backgroundAnim,
       customTheme: Object.assign({}, state.customTheme),
       bannerAutoHide: state.bannerAutoHide,
-      trackerBadge: state.trackerBadge,
       autoClean: state.autoClean,
       autoCleanAllowlist: state.autoCleanAllowlist.slice(),
       weeklyDigestEnabled: state.weeklyDigestEnabled,
@@ -1002,10 +992,8 @@
       trackerBlock: state.trackerBlock,
       fingerprintDetect: state.fingerprintDetect,
       fingerprintShield: state.fingerprintShield,
-      aiExplainEnabled: state.aiExplainEnabled,
       assistantChatEnabled: state.assistantChatEnabled,
-      betaFeatures: state.betaFeatures,
-      toolbarIcon: state.toolbarIcon
+      betaFeatures: state.betaFeatures
     };
     return { kind: 'toolingo-settings', toolingo: 'site', settings: settings };
   }
@@ -1045,11 +1033,6 @@
   });
   $('cfg-language').addEventListener('change', function (e) {
     state.language = VALID.language.indexOf(e.target.value) !== -1 ? e.target.value : DEFAULTS.language;
-    clearPresetHighlight();
-    render();
-  });
-  $('cfg-toolbaricon').addEventListener('change', function (e) {
-    state.toolbarIcon = VALID.toolbarIcon.indexOf(e.target.value) !== -1 ? e.target.value : DEFAULTS.toolbarIcon;
     clearPresetHighlight();
     render();
   });
@@ -1126,6 +1109,102 @@
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     $('cfg-copy-status').textContent = 'Downloaded toolingo-settings.json.';
+  });
+
+  // -----------------------------------------------------------------------
+  // Live sync with the installed Toolingo extension (3.0.0 Batch 4).
+  // Uses chrome.runtime.sendMessage(extensionId, ...) — externally_connectable
+  // in the extension's manifest restricts this to this origin. Detection
+  // only ever runs on an explicit user gesture (a button click) — never on
+  // page load — and nothing here uploads anything: messages go straight from
+  // this page to the user's own installed browser extension.
+  // -----------------------------------------------------------------------
+  var STORE_EXTENSION_ID = 'jilgcdchlombhbkhgjehfahgcmdonpfi';
+  // ?extid=<id> overrides the target extension id — for testing this page
+  // against a `--load-unpacked` dev build, which gets a random per-install
+  // id instead of the real Chrome Web Store id above. The override only ever
+  // changes WHICH id a later button click messages; it never triggers a
+  // message by itself.
+  var EXTENSION_ID = (function () {
+    try {
+      var override = new URLSearchParams(window.location.search).get('extid');
+      return override || STORE_EXTENSION_ID;
+    } catch (_) {
+      return STORE_EXTENSION_ID;
+    }
+  })();
+
+  function hasChromeMessaging() {
+    return !!(window.chrome && chrome.runtime && typeof chrome.runtime.sendMessage === 'function');
+  }
+
+  function sendToExtension(message, cb) {
+    if (!hasChromeMessaging()) { cb(null); return; }
+    try {
+      chrome.runtime.sendMessage(EXTENSION_ID, message, function (resp) {
+        if (chrome.runtime.lastError) { cb(null); return; }
+        cb(resp || null);
+      });
+    } catch (_) {
+      cb(null);
+    }
+  }
+
+  function setSyncStatus(text, isError) {
+    var el = $('cfg-sync-status');
+    el.textContent = text;
+    el.style.color = isError ? '#e5484d' : '';
+  }
+
+  $('cfg-load').addEventListener('click', function () {
+    setSyncStatus('Checking for Toolingo…');
+    sendToExtension({ type: 'PING_TOOLINGO' }, function (pingResp) {
+      if (!pingResp || !pingResp.ok) {
+        setSyncStatus("Toolingo isn't detected in this browser. Use Copy JSON or Download below instead.", true);
+        return;
+      }
+      sendToExtension({ type: 'GET_TOOLINGO_PROFILE' }, function (resp) {
+        if (!resp || !resp.ok || !resp.profile || !resp.profile.settings) {
+          setSyncStatus('Toolingo did not respond with your current settings.', true);
+          return;
+        }
+        state = cloneDefaults();
+        Object.assign(state, resp.profile.settings);
+        syncControlsFromState();
+        clearPresetHighlight();
+        render();
+        setSyncStatus('Loaded your current Toolingo settings.', false);
+      });
+    });
+  });
+
+  $('cfg-apply').addEventListener('click', function () {
+    setSyncStatus('Checking for Toolingo…');
+    sendToExtension({ type: 'PING_TOOLINGO' }, function (pingResp) {
+      if (!pingResp || !pingResp.ok) {
+        setSyncStatus("Toolingo isn't detected in this browser. Use Copy JSON or Download below instead.", true);
+        return;
+      }
+      var profileJson = JSON.stringify(buildProfile());
+      sendToExtension({ type: 'APPLY_TOOLINGO_PROFILE', profileJson: profileJson }, function (resp) {
+        if (!resp) {
+          setSyncStatus('Toolingo did not respond. Use Copy JSON or Download below instead.', true);
+          return;
+        }
+        if (!resp.ok) {
+          setSyncStatus('Toolingo could not apply this profile (' + (resp.error || 'unknown error') + ').', true);
+          return;
+        }
+        var n = resp.changedCount || 0;
+        var msg = n === 0
+          ? 'Applied — Toolingo already matched this profile, nothing changed.'
+          : 'Applied to Toolingo — ' + n + ' setting' + (n === 1 ? '' : 's') + ' changed.';
+        if (resp.warnings && resp.warnings.length) {
+          msg += ' (' + resp.warnings.length + ' value' + (resp.warnings.length === 1 ? '' : 's') + ' needed adjusting.)';
+        }
+        setSyncStatus(msg, false);
+      });
+    });
   });
 
   // Initial paint — Balanced (defaults) selected.

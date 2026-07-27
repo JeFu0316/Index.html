@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trusted domains — Toolingo</title>
+<meta name="description" content="The exact domain lists Toolingo's auto-clean sweep never touches, and the ad-network domains its weekly digest groups together for readability. Mirrored from the extension's bundled, on-device database — nothing here is downloaded or looked up live." />
+<meta name="theme-color" content="#12111a" />
+<link rel="icon" href="assets/toolingo128.png" />
+<style>
+  :root {
+    color-scheme: light dark;
+    --text: #1e2233;
+    --muted: #5b6170;
+    --line: #e6e5ef;
+    --bg: #faf9fc;
+    --card: #ffffff;
+    --brand: #6d5ef6;
+    --brand-2: #8b7cf9;
+    --accent: #3b82f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #ecebf5;
+      --muted: #a6a3b8;
+      --line: #2e2c3d;
+      --bg: #12111a;
+      --card: #1c1b27;
+      --brand: #8b7cf9;
+      --brand-2: #6d5ef6;
+      --accent: #7fadf5;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; max-width: 100%; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    line-height: 1.55;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  h1, h2, h3 { line-height: 1.2; }
+  h2 { font-size: clamp(1.3rem, 2.6vw, 1.6rem); margin: 36px 0 6px; }
+  p { margin: 0 0 12px; }
+  code { font-size: 0.92em; background: color-mix(in srgb, var(--card) 55%, var(--bg) 45%); padding: 1px 6px; border-radius: 5px; }
+
+  .skip-link {
+    position: absolute; left: -999px; top: -999px;
+    background: var(--card); color: var(--text);
+    padding: 10px 16px; border-radius: 8px; z-index: 200;
+    border: 1px solid var(--line);
+  }
+  .skip-link:focus { left: 16px; top: 16px; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* -------- header (shared with configure.html / index.html) -------- */
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 12px 20px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 9px;
+    font-weight: 800; font-size: 1.05rem;
+    text-decoration: none; color: var(--text);
+  }
+  .brand img { border-radius: 7px; }
+  .site-nav { display: flex; align-items: center; gap: 4px; }
+  .site-nav a {
+    text-decoration: none; color: var(--muted);
+    font-size: 0.92rem; font-weight: 600;
+    padding: 8px 10px; border-radius: 8px;
+  }
+  .site-nav a:hover { color: var(--text); background: color-mix(in srgb, var(--brand) 10%, transparent); }
+  .site-nav a[aria-current="page"] { color: var(--text); background: color-mix(in srgb, var(--brand) 12%, transparent); }
+  .nav-cta {
+    margin-left: 4px; color: #fff !important;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    padding: 9px 16px !important;
+  }
+  .nav-cta:hover { filter: brightness(1.08); }
+  @media (max-width: 720px) {
+    .site-nav a:not(.nav-cta) { display: none; }
+    .site-nav { gap: 0; }
+    .nav-cta { margin-left: 0; }
+  }
+
+  .section { padding: 40px 0; }
+  .section-lead { color: var(--muted); max-width: 720px; margin: 0 0 10px; }
+  .td-intro h1 {
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+    margin: 0 0 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .td-note {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.85rem; color: var(--muted);
+    background: color-mix(in srgb, var(--card) 70%, transparent);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 14px; margin-top: 6px;
+  }
+  .td-note svg { width: 15px; height: 15px; flex: none; color: var(--brand); }
+
+  .td-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin: 22px 0 4px;
+  }
+  .td-legend-card {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .td-legend-card h3 { font-size: 1rem; margin: 0 0 4px; }
+  .td-legend-card p { font-size: 0.87rem; color: var(--muted); margin: 0; }
+  .td-tag {
+    display: inline-block;
+    font-size: 0.72rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .04em;
+    padding: 3px 9px; border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .td-tag-never { background: color-mix(in srgb, #22B07D 20%, var(--card)); color: #157a4e; }
+  .td-tag-group { background: color-mix(in srgb, var(--accent) 18%, var(--card)); color: var(--accent); }
+
+  .td-table-wrap {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+  table.td-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  table.td-table th, table.td-table td {
+    text-align: left;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  table.td-table th {
+    font-size: 0.76rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--card) 55%, var(--bg) 45%);
+  }
+  table.td-table tbody tr:last-child td { border-bottom: none; }
+  table.td-table td:first-child { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: 0.88rem; white-space: nowrap; }
+
+  /* -------- footer (shared with index.html / configure.html) -------- */
+  .site-footer { border-top: 1px solid var(--line); padding: 34px 0 44px; }
+  .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .footer-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+  .footer-brand img { border-radius: 6px; }
+  .footer-nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .footer-nav a { font-size: 0.9rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+  .footer-nav a:hover { color: var(--text); }
+  .fine-print { width: 100%; font-size: 0.78rem; color: var(--muted); margin: 18px 0 0; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/toolingo128.png" width="28" height="28" alt="Toolingo logo" />
+      <span>Toolingo</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="index.html#features">Features</a>
+      <a href="configure.html">Configure</a>
+      <a href="privacy.html">Privacy</a>
+      <a class="nav-cta" href="#" data-cta>Add to Chrome</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="section td-intro">
+    <div class="wrap">
+      <h1>Trusted domains</h1>
+      <p class="section-lead">
+        Toolingo bundles two on-device domain lists that shape how Auto-Clean and
+        the weekly digest behave. They mean different things — this page lists
+        both in full so nothing about them is a black box.
+      </p>
+      <p class="td-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>
+        This page is static and self-contained — no lookups, no network requests, nothing uploaded.
+      </p>
+
+      <div class="td-legend">
+        <div class="td-legend-card">
+          <span class="td-tag td-tag-never">Never cleaned</span>
+          <h3>Domains Auto-Clean never touches</h3>
+          <p>Sign-in, checkout, and bot-check cookies from these domains are skipped by the auto-clean sweep (and the manual "Clean now" button) entirely — even if a domain would otherwise match a known tracker — because removing them can break login or checkout on an otherwise-unrelated site.</p>
+        </div>
+        <div class="td-legend-card">
+          <span class="td-tag td-tag-group">Digest grouping only</span>
+          <h3>Ad networks grouped in your weekly report</h3>
+          <p>These are well-known ad/tracking domains. They are still auto-cleaned and still blocked exactly like any other known tracker — this list only changes how the weekly digest displays them, folding their contact counts into one "Common ad networks" row so unfamiliar (and more concerning) trackers stay visible at the top.</p>
+        </div>
+      </div>
+
+      <h2 id="functional">Domains Auto-Clean never touches</h2>
+      <p class="section-lead">14 entries. Mirrors <code>FUNCTIONAL</code> in the extension's bundled <code>trusted-domains.js</code>.</p>
+      <div class="td-table-wrap">
+        <table class="td-table">
+          <thead><tr><th>Domain</th><th>Reason</th></tr></thead>
+          <tbody>
+            <tr><td>accounts.google.com</td><td>Google sign-in</td></tr>
+            <tr><td>login.microsoftonline.com</td><td>Microsoft sign-in</td></tr>
+            <tr><td>live.com</td><td>Microsoft account (legacy)</td></tr>
+            <tr><td>appleid.apple.com</td><td>Apple ID</td></tr>
+            <tr><td>facebook.com</td><td>Facebook as login provider</td></tr>
+            <tr><td>github.com</td><td>GitHub sign-in</td></tr>
+            <tr><td>okta.com</td><td>Enterprise SSO</td></tr>
+            <tr><td>auth0.com</td><td>Identity provider</td></tr>
+            <tr><td>stripe.com</td><td>Checkout / fraud-prevention cookies</td></tr>
+            <tr><td>paypal.com</td><td>Checkout sessions</td></tr>
+            <tr><td>checkout.com</td><td>Payment processor</td></tr>
+            <tr><td>cloudflare.com</td><td>Bot-check cookies; sites can hard-block without them</td></tr>
+            <tr><td>gstatic.com</td><td>reCAPTCHA assets</td></tr>
+            <tr><td>recaptcha.net</td><td>reCAPTCHA</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="ad-networks">Ad networks grouped in your weekly report</h2>
+      <p class="section-lead">23 entries. Mirrors <code>KNOWN_AD_NETWORKS</code> in the extension's bundled <code>trusted-domains.js</code>. Still auto-cleaned and still blocked — display grouping only.</p>
+      <div class="td-table-wrap">
+        <table class="td-table">
+          <thead><tr><th>Domain</th><th>Reason</th></tr></thead>
+          <tbody>
+            <tr><td>doubleclick.net</td><td>Google (DoubleClick) ad serving</td></tr>
+            <tr><td>googleadservices.com</td><td>Google ads</td></tr>
+            <tr><td>googlesyndication.com</td><td>Google ads</td></tr>
+            <tr><td>googletagmanager.com</td><td>Google tag manager</td></tr>
+            <tr><td>google-analytics.com</td><td>Google Analytics</td></tr>
+            <tr><td>facebook.net</td><td>Meta Pixel</td></tr>
+            <tr><td>criteo.com</td><td>Criteo ad retargeting</td></tr>
+            <tr><td>criteo.net</td><td>Criteo ad retargeting</td></tr>
+            <tr><td>taboola.com</td><td>Taboola content ads</td></tr>
+            <tr><td>outbrain.com</td><td>Outbrain content ads</td></tr>
+            <tr><td>pubmatic.com</td><td>PubMatic ad exchange</td></tr>
+            <tr><td>rubiconproject.com</td><td>Magnite ad exchange</td></tr>
+            <tr><td>openx.net</td><td>OpenX ad exchange</td></tr>
+            <tr><td>casalemedia.com</td><td>Index Exchange ad exchange</td></tr>
+            <tr><td>bidswitch.net</td><td>BidSwitch ad exchange</td></tr>
+            <tr><td>adsrvr.org</td><td>The Trade Desk ad serving</td></tr>
+            <tr><td>amazon-adsystem.com</td><td>Amazon ads</td></tr>
+            <tr><td>scorecardresearch.com</td><td>Comscore audience measurement</td></tr>
+            <tr><td>quantserve.com</td><td>Quantcast audience measurement</td></tr>
+            <tr><td>demdex.net</td><td>Adobe customer-data platform</td></tr>
+            <tr><td>everesttech.net</td><td>Adobe advertising cloud</td></tr>
+            <tr><td>adform.net</td><td>Adform ad serving</td></tr>
+            <tr><td>smartadserver.com</td><td>Equativ ad serving</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="section-lead" style="margin-top:28px;">
+        Building a profile? Auto-clean's allowlist on the
+        <a href="configure.html">Configure</a> page lets you add your own extra
+        domains on top of this list — it never lets you remove anything from
+        the "never touches" list above.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <img src="assets/toolingo128.png" width="24" height="24" alt="" />
+      <span>Toolingo</span>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="configure.html">Configure</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="support.html">Support</a>
+      <a href="trusted-domains.html" aria-current="page">Trusted domains</a>
+      <a href="https://github.com/JeFu0316">GitHub</a>
+    </nav>
+    <p class="fine-print">
+      Google Chrome™ and the Chrome logo are trademarks of Google LLC. Toolingo is an
+      independent project and is not affiliated with or endorsed by Google.
+    </p>
+  </div>
+</footer>
+
+<script>
+  // All "Add to Chrome" buttons read from this single constant.
+  var STORE_URL = 'https://chromewebstore.google.com/detail/privacy-insight-extension/jilgcdchlombhbkhgjehfahgcmdonpfi';
+  document.querySelectorAll('[data-cta]').forEach(function (el) {
+    el.href = STORE_URL;
+    el.target = '_blank';
+    el.rel = 'noopener noreferrer';
+  });
+</script>
+</body>
+</html>
